@@ -38,13 +38,64 @@ function getSmtpConfig() {
   const port = Number(process.env.SMTP_PORT || envFile.SMTP_PORT || 465);
   const user = String(process.env.SMTP_USER || envFile.SMTP_USER || '').trim();
   const pass = String(process.env.SMTP_PASS || envFile.SMTP_PASS || '').replace(/\s+/g, '').trim();
+  const webhookUrl = String(process.env.EMAIL_WEBHOOK_URL || envFile.EMAIL_WEBHOOK_URL || '').trim();
+  const webhookSecret = String(process.env.EMAIL_WEBHOOK_SECRET || envFile.EMAIL_WEBHOOK_SECRET || '').trim();
+  const brevoApiKey = String(process.env.BREVO_API_KEY || envFile.BREVO_API_KEY || '').trim();
   return {
     host,
     port,
     user,
     pass,
-    configured: Boolean(user && pass)
+    webhookUrl,
+    webhookSecret,
+    brevoApiKey,
+    httpsConfigured: Boolean(webhookUrl || brevoApiKey),
+    configured: Boolean(webhookUrl || brevoApiKey || (user && pass))
   };
+}
+
+// Gửi qua HTTPS (port 443 — không bao giờ bị Render Free tier chặn như cổng SMTP 465/587)
+async function sendViaGoogleAppsScript({ webhookUrl, webhookSecret, to, subject, html, otp }) {
+  const res = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    redirect: 'follow',
+    body: JSON.stringify({ secret: webhookSecret, to, subject, html, otp })
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`HTTPS Mail Webhook lỗi HTTP ${res.status}: ${text.slice(0, 120)}`);
+  }
+  try {
+    const parsed = JSON.parse(text);
+    if (parsed && parsed.ok === false) {
+      throw new Error(parsed.error || 'Apps Script từ chối gửi email.');
+    }
+  } catch (err) {
+    if (err.message && !err.message.includes('JSON')) throw err;
+  }
+  return { sent: true };
+}
+
+async function sendViaBrevoApi({ apiKey, senderEmail, to, subject, html }) {
+  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'api-key': apiKey
+    },
+    body: JSON.stringify({
+      sender: { name: 'HSTWATCH / CHRONO LUXE', email: senderEmail || 'no-reply@hstwatch.vn' },
+      to: [{ email: to }],
+      subject,
+      htmlContent: html
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Brevo API lỗi HTTP ${res.status}: ${errText.slice(0, 120)}`);
+  }
+  return { sent: true };
 }
 
 function sendSmtpViaTls({ host, port, user, pass, to, subject, html }) {
@@ -157,7 +208,52 @@ async function sendOtpEmail({ to, otp, expiresMinutes = 5 }) {
     </div>
   `;
 
-  if (!cfg.configured) {
+  // Ưu tiên 1: Google Apps Script HTTPS Webhook (port 443 — chạy mượt trên Render Free tier!)
+  if (cfg.webhookUrl) {
+    try {
+      await sendViaGoogleAppsScript({
+        webhookUrl: cfg.webhookUrl,
+        webhookSecret: cfg.webhookSecret,
+        to,
+        subject,
+        html,
+        otp
+      });
+      return { deliveredVia: 'https_gmail_webhook', smtpConfigured: true };
+    } catch (err) {
+      console.error('[HTTPS WEBHOOK MAIL ERROR]', err.message);
+      return {
+        deliveredVia: 'local_preview_fallback',
+        smtpConfigured: true,
+        smtpError: err.message,
+        previewOtp: otp
+      };
+    }
+  }
+
+  // Ưu tiên 2: Brevo Transactional Email REST API (HTTPS port 443)
+  if (cfg.brevoApiKey) {
+    try {
+      await sendViaBrevoApi({
+        apiKey: cfg.brevoApiKey,
+        senderEmail: cfg.user,
+        to,
+        subject,
+        html
+      });
+      return { deliveredVia: 'https_brevo_api', smtpConfigured: true };
+    } catch (err) {
+      console.error('[BREVO API MAIL ERROR]', err.message);
+      return {
+        deliveredVia: 'local_preview_fallback',
+        smtpConfigured: true,
+        smtpError: err.message,
+        previewOtp: otp
+      };
+    }
+  }
+
+  if (!cfg.user || !cfg.pass) {
     return {
       deliveredVia: 'local_preview',
       smtpConfigured: false,
