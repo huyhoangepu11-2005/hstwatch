@@ -36,17 +36,17 @@ async function sendOtpEmailStrict({ to, otp, expiresMinutes = 5 }, options = {})
   }
 
   const res = await mailer.sendOtpEmail({ to, otp, expiresMinutes });
-  if (res.deliveredVia === 'gmail_smtp') {
+  if (['gmail_smtp', 'https_gmail_webhook', 'https_brevo_api'].includes(res.deliveredVia)) {
     return {
       sent: true,
-      deliveredVia: 'gmail_smtp'
+      deliveredVia: res.deliveredVia
     };
   }
 
   return {
     sent: false,
     code: 'SMTP_DELIVERY_FAILED',
-    error: res.smtpError || 'Không thể gửi email qua Gmail SMTP. Vui lòng kiểm tra lại Gmail & App Password 16 ký tự.'
+    error: res.smtpError || 'Không thể gửi email OTP. Trên Render Free cần dùng HTTPS Mail API (EMAIL_WEBHOOK_URL hoặc BREVO_API_KEY).'
   };
 }
 
