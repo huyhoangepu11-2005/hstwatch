@@ -1,0 +1,314 @@
+<%- include('partials/head', { pageTitle: 'CHRONO LUXE | Atelier Đồng Hồ Chính Hãng' }) %>
+<%- include('partials/header', { activePage: 'home' }) %>
+
+<!-- Editorial Magazine Hero -->
+<section class="hero-editorial">
+  <div class="container hero-editorial-grid">
+    <div class="hero-copy-col">
+      <div class="editorial-kicker">BỘ SƯU TẬP HAUTE HORLOGERIE 2026</div>
+      <h1 class="hero-title">
+        Những Cỗ Máy Thời Gian <em>Chế Tác Để Trường Tồn</em>
+      </h1>
+      <p class="hero-desc">
+        Tuyển chọn khắt khe từ các nhà chế tác danh tiếng Thụy Sĩ &amp; Nhật Bản. Minh bạch tuyệt đối thông số bộ máy, thẩm định 12 bước trên máy Timegrapher và bảo hành 5 năm tại Boutique.
+      </p>
+      <div class="hero-ctas">
+        <a href="#catalog" class="btn-primary-lg">Khám phá bộ sưu tập</a>
+        <button type="button" class="btn-outline-lg" onclick="openConsultModal()">Đặt lịch lên tay VIP</button>
+        <button type="button" class="btn-link-advisor" onclick="openWatchAdvisorWizard()">
+          <i class="fa-regular fa-compass"></i> Nhờ chuyên viên chọn mẫu (3 bước)
+        </button>
+      </div>
+
+      <div class="hero-pillars">
+        <div class="hero-pillar">
+          <strong>100%</strong>
+          <span>Chính hãng • Đền 10× nếu giả</span>
+        </div>
+        <div class="hero-pillar">
+          <strong>5 Năm</strong>
+          <span>Bảo hành &amp; lau dầu miễn phí</span>
+        </div>
+        <div class="hero-pillar">
+          <strong><%= totalCatalogCount %> Mẫu</strong>
+          <span>Sẵn sàng giao hỏa tốc 2h</span>
+        </div>
+      </div>
+    </div>
+
+    <% if (featured) { %>
+    <div class="hero-feature-col">
+      <article class="hero-frame">
+        <a href="/product/<%= featured.id %>" class="hero-frame-media">
+          <img src="<%= featured.image %>" alt="<%= featured.name %>" onerror="handleImgError(this)">
+          <span class="hero-frame-label">MẪU TIÊU BIỂU</span>
+        </a>
+        <div class="hero-frame-plaque">
+          <div>
+            <div class="plaque-brand"><%= featured.brand %> &nbsp;•&nbsp; <%= featured.specs?.origin || 'Swiss Made' %></div>
+            <h2><a href="/product/<%= featured.id %>"><%= featured.name %></a></h2>
+            <div class="plaque-specs mono">
+              <span><%= featured.specs?.movement %></span>
+              <span>•</span>
+              <span><%= featured.specs?.caseSize %></span>
+              <span>•</span>
+              <span>Trữ cót <%= featured.specs?.powerReserve %></span>
+            </div>
+          </div>
+          <div class="plaque-price-col">
+            <div class="plaque-price"><%= featured.price.toLocaleString('vi-VN') %> ₫</div>
+            <a href="/product/<%= featured.id %>" class="plaque-link">Xem chi tiết &rarr;</a>
+          </div>
+        </div>
+      </article>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<!-- Maisons / Brands Horizontal Strip -->
+<section class="maison-strip">
+  <div class="container maison-strip-inner">
+    <span class="maison-label">THƯƠNG HIỆU PHÂN PHỐI</span>
+    <div class="maison-links">
+      <a href="/#catalog" class="maison-link <%= currentQuery.brand === 'all' ? 'active' : '' %>">Tất cả</a>
+      <% brands.forEach(b => { %>
+        <a href="/?brand=<%= encodeURIComponent(b) %>#catalog" class="maison-link <%= currentQuery.brand === b ? 'active' : '' %>"><%= b %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<!-- Main Catalog & Multi-Filter Section -->
+<section class="catalog-section container" id="catalog">
+  <div class="catalog-header">
+    <div>
+      <span class="editorial-kicker">DANH MỤC BOUTIQUE</span>
+      <h2 class="section-heading">Tuyển Tập Đồng Hồ Chính Hãng</h2>
+    </div>
+    <p class="section-sub-right">
+      Lọc theo bộ máy, mức giá, tình trạng kho và so sánh trực diện tối đa 3 cỗ máy thời gian.
+    </p>
+  </div>
+
+  <%
+    const baseFilterParams = `search=${encodeURIComponent(currentQuery.search)}&brand=${encodeURIComponent(currentQuery.brand)}&priceRange=${encodeURIComponent(currentQuery.priceRange)}&inStock=${encodeURIComponent(currentQuery.inStock)}&sort=${encodeURIComponent(currentQuery.sort)}`;
+  %>
+  <div class="category-pills">
+    <a href="/?category=all&<%= baseFilterParams %>#catalog"
+       class="cat-pill <%= currentQuery.category === 'all' ? 'active' : '' %>">
+      Tất cả bộ sưu tập
+    </a>
+    <% categories.forEach(cat => { %>
+      <a href="/?category=<%= encodeURIComponent(cat) %>&<%= baseFilterParams %>#catalog"
+         class="cat-pill <%= currentQuery.category === cat ? 'active' : '' %>">
+        <%= cat %>
+      </a>
+    <% }) %>
+  </div>
+
+  <!-- Filter Toolbar -->
+  <form class="filter-bar" method="GET" action="/#catalog" id="catalog-filter-form">
+    <input type="hidden" name="category" value="<%= currentQuery.category %>">
+    <div class="filter-row-main">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="catalog-search-input" name="search" autocomplete="off" placeholder="Tìm tên mẫu, hãng, mã SKU hoặc bộ máy..." value="<%= currentQuery.search %>">
+        <button type="submit" class="search-submit-btn">Tìm kiếm</button>
+        <div id="live-search-dropdown" class="live-search-dropdown" role="listbox" aria-label="Gợi ý sản phẩm"></div>
+      </div>
+
+      <div class="select-group">
+        <select name="brand" onchange="this.form.submit()" aria-label="Thương hiệu">
+          <option value="all">Mọi thương hiệu</option>
+          <% brands.forEach(b => { %>
+            <option value="<%= b %>" <%= currentQuery.brand === b ? 'selected' : '' %>><%= b %></option>
+          <% }) %>
+        </select>
+
+        <select name="priceRange" onchange="this.form.submit()" aria-label="Khoảng giá">
+          <option value="all" <%= currentQuery.priceRange === 'all' ? 'selected' : '' %>>Mọi mức giá</option>
+          <option value="under-10" <%= currentQuery.priceRange === 'under-10' ? 'selected' : '' %>>Dưới 10 triệu</option>
+          <option value="10-20" <%= currentQuery.priceRange === '10-20' ? 'selected' : '' %>>10 – 20 triệu</option>
+          <option value="20-50" <%= currentQuery.priceRange === '20-50' ? 'selected' : '' %>>20 – 50 triệu</option>
+          <option value="over-50" <%= currentQuery.priceRange === 'over-50' ? 'selected' : '' %>>Trên 50 triệu</option>
+        </select>
+
+        <select name="sort" onchange="this.form.submit()" aria-label="Sắp xếp">
+          <option value="" <%= currentQuery.sort === '' ? 'selected' : '' %>>Sắp xếp mặc định</option>
+          <option value="bestseller" <%= currentQuery.sort === 'bestseller' ? 'selected' : '' %>>Bán chạy nhất</option>
+          <option value="rating" <%= currentQuery.sort === 'rating' ? 'selected' : '' %>>Đánh giá cao nhất</option>
+          <option value="price-asc" <%= currentQuery.sort === 'price-asc' ? 'selected' : '' %>>Giá: Thấp đến cao</option>
+          <option value="price-desc" <%= currentQuery.sort === 'price-desc' ? 'selected' : '' %>>Giá: Cao xuống thấp</option>
+          <option value="discount" <%= currentQuery.sort === 'discount' ? 'selected' : '' %>>Ưu đãi giảm sâu</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="filter-row-meta">
+      <div class="filter-meta-left">
+        <span>Đang hiển thị <strong><%= products.length %></strong> mẫu đồng hồ</span>
+        <label class="stock-check">
+          <input type="checkbox" name="inStock" value="true" <%= currentQuery.inStock === 'true' ? 'checked' : '' %> onchange="this.form.submit()">
+          <span>Chỉ hiện mẫu sẵn kho</span>
+        </label>
+      </div>
+
+      <% if (currentQuery.search || currentQuery.brand !== 'all' || currentQuery.category !== 'all' || currentQuery.priceRange !== 'all' || currentQuery.inStock || currentQuery.sort) { %>
+        <a href="/#catalog" class="reset-filter-link">
+          <i class="fa-solid fa-xmark"></i> Đặt lại bộ lọc
+        </a>
+      <% } %>
+    </div>
+  </form>
+
+  <!-- Product Grid -->
+  <div class="grid-cards">
+    <% if (products.length === 0) { %>
+      <div class="empty-catalog-box">
+        <i class="fa-regular fa-clock"></i>
+        <h3>Không tìm thấy mẫu đồng hồ phù hợp</h3>
+        <p class="text-muted">Thử nới lỏng bộ lọc hoặc hỏi Trợ lý Horology góc phải để tìm mẫu theo cổ tay &amp; ngân sách.</p>
+        <a href="/#catalog" class="btn-primary-sm">Xem toàn bộ danh mục</a>
+      </div>
+    <% } else { %>
+      <% products.forEach(product => {
+           const discountPct = product.originalPrice > product.price
+             ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+             : 0;
+      %>
+        <article class="card">
+          <div class="card-media">
+            <a href="/product/<%= product.id %>" class="card-img-link">
+              <img src="<%= product.image %>" alt="<%= product.name %>" loading="lazy" onerror="handleImgError(this)">
+            </a>
+            <div class="card-badges-left">
+              <% if (product.badge) { %>
+                <span class="badge-tag"><%= product.badge %></span>
+              <% } %>
+              <% if (discountPct > 0) { %>
+                <span class="badge-discount">-<%= discountPct %>%</span>
+              <% } %>
+            </div>
+            <div class="card-quick-actions">
+              <button type="button" class="quick-icon-btn" onclick="openQuickViewById(<%= product.id %>)" title="Xem nhanh">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+              <button type="button" class="quick-icon-btn" data-wishlist-id="<%= product.id %>" onclick="toggleWishlist(window.__PRODUCTS_MAP__[<%= product.id %>])" title="Lưu yêu thích">
+                <i class="fa-regular fa-heart"></i>
+              </button>
+              <button type="button" class="quick-icon-btn" data-compare-id="<%= product.id %>" onclick="toggleCompare(window.__PRODUCTS_MAP__[<%= product.id %>])" title="So sánh thông số">
+                <i class="fa-solid fa-scale-balanced"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-brand-row">
+              <span class="card-brand-name"><%= product.brand %></span>
+              <% if (product.stock <= 0) { %>
+                <span class="stock-pill stock-out">Hết hàng</span>
+              <% } else if (product.stock <= 5) { %>
+                <span class="stock-pill stock-low">Còn <%= product.stock %></span>
+              <% } else { %>
+                <span class="stock-pill stock-ok">Sẵn hàng</span>
+              <% } %>
+            </div>
+
+            <h3 class="card-title">
+              <a href="/product/<%= product.id %>"><%= product.name %></a>
+            </h3>
+
+            <div class="card-mini-specs mono">
+              <span><%= product.specs.caseSize %></span>
+              <span>•</span>
+              <span><%= product.specs.waterResist %></span>
+              <span>•</span>
+              <span><%= product.specs.origin || 'Chính hãng' %></span>
+            </div>
+
+            <div class="card-rating">
+              <i class="fa-solid fa-star"></i>
+              <strong><%= product.rating %></strong>
+              <span>(<%= product.reviewsCount %> đánh giá • Đã bán <%= product.sold || 0 %>)</span>
+            </div>
+
+            <div class="price-row">
+              <span class="price-current"><%= product.price.toLocaleString('vi-VN') %> ₫</span>
+              <% if (product.originalPrice > product.price) { %>
+                <span class="price-old"><%= product.originalPrice.toLocaleString('vi-VN') %> ₫</span>
+              <% } %>
+            </div>
+
+            <div class="card-footer-btns">
+              <a href="/product/<%= product.id %>" class="btn-detail">Xem chi tiết</a>
+              <button type="button" class="btn-add-cart"
+                <%= product.stock <= 0 ? 'disabled' : '' %>
+                onclick="addToCart(window.__PRODUCTS_MAP__[<%= product.id %>])">
+                <i class="fa-solid fa-bag-shopping"></i> Thêm giỏ
+              </button>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    <% } %>
+  </div>
+
+  <!-- Editorial Service Promise Banner -->
+  <section class="editorial-service-band">
+    <div class="service-band-item">
+      <span class="service-num mono">01</span>
+      <div>
+        <h4>Thẩm Định 12 Bước</h4>
+        <p>Đo biên độ trên máy Timegrapher Thụy Sĩ, đối chiếu số seri nắp đáy &amp; thẻ hãng.</p>
+      </div>
+    </div>
+    <div class="service-band-item">
+      <span class="service-num mono">02</span>
+      <div>
+        <h4>Giao Hỏa Tốc 2 Giờ</h4>
+        <p>Đóng gói chống sốc niêm phong bảo hiểm 100%, đồng kiểm trước khi thanh toán.</p>
+      </div>
+    </div>
+    <div class="service-band-item">
+      <span class="service-num mono">03</span>
+      <div>
+        <h4>Tư Vấn Size Cổ Tay</h4>
+        <p>Cắt mắt dây miễn phí theo chu vi cổ tay, hỗ trợ chọn mẫu chuẩn qua Trợ lý Horology.</p>
+      </div>
+    </div>
+    <div class="service-band-item">
+      <span class="service-num mono">04</span>
+      <div>
+        <h4>Hậu Mãi 5 Năm</h4>
+        <p>Bảo hành bộ máy 5 năm, tặng miễn phí 1 lần lau dầu vệ sinh siêu âm năm đầu.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recently Viewed Watches -->
+  <section id="recently-viewed-section" class="recently-viewed-section" style="display:none;">
+    <div class="section-header-row" style="margin-bottom: 18px;">
+      <div>
+        <span class="editorial-kicker">LỊCH SỬ XEM GẦN ĐÂY</span>
+        <h2 class="section-heading" style="font-size: 1.6rem;">Các Mẫu Bạn Vừa Quan Tâm</h2>
+      </div>
+      <button type="button" class="btn-ghost-sm" onclick="clearRecentlyViewed()">
+        <i class="fa-regular fa-trash-can"></i> Xóa lịch sử
+      </button>
+    </div>
+    <div id="recently-viewed-grid" class="recent-viewed-grid"></div>
+  </section>
+</section>
+
+<script>
+  window.__PRODUCTS_MAP__ = <%- JSON.stringify(
+    products.reduce((acc, p) => {
+      acc[p.id] = p;
+      return acc;
+    }, {})
+  ).replace(/</g, '\\u003c') %>;
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

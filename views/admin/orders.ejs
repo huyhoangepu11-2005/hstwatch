@@ -1,0 +1,124 @@
+<%- include('partials/shell-start', { pageTitle: 'Quản Lý Đơn Hàng & Xác Nhận | CHRONO Admin', headerTitle: 'Quản Lý Đơn Hàng & Quy Trình Xác Nhận' }) %>
+
+<!-- Status Filter Pills -->
+<div class="filter-pills">
+  <a href="<%= adminBase %>/orders?status=all" class="filter-pill <%= statusFilter === 'all' ? 'active' : '' %>">Tất cả (<%= counts.all %>)</a>
+  <a href="<%= adminBase %>/orders?status=pending" class="filter-pill <%= statusFilter === 'pending' ? 'active' : '' %>">Chờ xác nhận (<%= counts.pending %>)</a>
+  <a href="<%= adminBase %>/orders?status=confirmed" class="filter-pill <%= statusFilter === 'confirmed' ? 'active' : '' %>">Đã xác nhận (<%= counts.confirmed %>)</a>
+  <a href="<%= adminBase %>/orders?status=shipping" class="filter-pill <%= statusFilter === 'shipping' ? 'active' : '' %>">Đang giao (<%= counts.shipping %>)</a>
+  <a href="<%= adminBase %>/orders?status=delivered" class="filter-pill <%= statusFilter === 'delivered' ? 'active' : '' %>">Hoàn tất (<%= counts.delivered %>)</a>
+  <a href="<%= adminBase %>/orders?status=cancelled" class="filter-pill <%= statusFilter === 'cancelled' ? 'active' : '' %>">Đã hủy (<%= counts.cancelled %>)</a>
+</div>
+
+<section class="panel-card">
+  <div class="panel-head">
+    <form method="GET" action="<%= adminBase %>/orders" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="hidden" name="status" value="<%= statusFilter %>">
+      <input type="text" name="q" value="<%= search %>" class="ad-input" placeholder="Tìm mã ORD-, tên khách hoặc SĐT..." style="min-width:260px;">
+      <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button>
+      <% if (search) { %>
+        <a href="<%= adminBase %>/orders?status=<%= statusFilter %>" class="btn btn-outline btn-sm">Xóa lọc</a>
+      <% } %>
+    </form>
+    <a href="<%= adminBase %>/api/export/orders.csv" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-file-csv"></i> Xuất Excel (CSV An Toàn)
+    </a>
+  </div>
+
+  <div class="table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Mã Đơn / Thời Gian</th>
+          <th>Khách Hàng &amp; Giao Nhận</th>
+          <th>Mặt Hàng</th>
+          <th>Thanh Toán</th>
+          <th>Trạng Thái</th>
+          <th>Xác Nhận / Xử Lý</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (orders.length === 0) { %>
+          <tr><td colspan="6" class="text-muted" style="text-align:center; padding:32px;">Không có đơn hàng nào trong nhóm này.</td></tr>
+        <% } else { %>
+          <% orders.forEach(o => { %>
+            <tr>
+              <td>
+                <strong class="mono" style="color:#133a2e;"><%= o.orderId %></strong>
+                <div class="text-muted" style="font-size:0.74rem;"><%= new Date(o.createdAt).toLocaleString('vi-VN') %></div>
+                <% if (o.confirmedBy) { %>
+                  <div style="font-size:0.72rem; color:#0369a1;">Xác nhận bởi: <strong><%= o.confirmedBy %></strong></div>
+                <% } %>
+              </td>
+              <td>
+                <strong><%= o.customer.name %></strong>
+                <div class="mono text-muted" style="font-size:0.78rem;"><%= o.customer.phone %></div>
+                <div class="text-muted" style="font-size:0.75rem; max-width:230px;"><%= o.customer.address %></div>
+              </td>
+              <td>
+                <% o.items.forEach(i => { %>
+                  <div style="font-size:0.82rem;"><%= i.name %> <strong class="mono">×<%= i.qty %></strong></div>
+                <% }) %>
+                <% if (o.giftWrap) { %><span class="badge badge-info" style="margin-top:4px;">Gói quà VIP</span><% } %>
+                <% if (o.invoice && o.invoice.needed) { %><span class="badge badge-neutral" style="margin-top:4px;">VAT: <%= o.invoice.taxCode %></span><% } %>
+              </td>
+              <td>
+                <strong><%= o.total.toLocaleString('vi-VN') %> ₫</strong>
+                <div class="text-muted" style="font-size:0.74rem;">
+                  <%= o.paymentMethod === 'bank' ? 'VietQR 24/7' : o.paymentMethod === 'installment' ? 'Trả góp 0%' : 'COD đồng kiểm' %>
+                </div>
+                <% if (o.promoCode) { %><div class="text-success mono" style="font-size:0.72rem;">Mã: <%= o.promoCode %></div><% } %>
+              </td>
+              <td>
+                <span class="badge badge-<%= o.status %>"><%= STATUS_LABELS[o.status] || o.status %></span>
+              </td>
+              <td>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openOrderReviewModal('<%= o.orderId %>')">
+                    <i class="fa-regular fa-eye"></i> Chi tiết
+                  </button>
+                  <% if (hasPermission('orders:write')) { %>
+                    <% if (o.status === 'pending') { %>
+                      <button type="button" class="btn btn-success btn-sm" onclick="quickOrderAction('<%= o.orderId %>', 'confirmed')">
+                        <i class="fa-solid fa-check"></i> Xác nhận
+                      </button>
+                    <% } else if (o.status === 'confirmed') { %>
+                      <button type="button" class="btn btn-primary btn-sm" onclick="quickOrderAction('<%= o.orderId %>', 'shipping')">
+                        <i class="fa-solid fa-truck-fast"></i> Giao hàng
+                      </button>
+                    <% } else if (o.status === 'shipping') { %>
+                      <button type="button" class="btn btn-success btn-sm" onclick="quickOrderAction('<%= o.orderId %>', 'delivered')">
+                        <i class="fa-solid fa-box-open"></i> Hoàn tất
+                      </button>
+                    <% } %>
+                  <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Order Inspection & Confirmation Modal -->
+<div id="order-review-modal" class="ad-modal" role="dialog" aria-modal="true">
+  <div class="ad-modal-head">
+    <div>
+      <h2 id="orm-title">Chi Tiết &amp; Xác Nhận Đơn Hàng</h2>
+      <p id="orm-sub" class="text-muted" style="font-size:0.8rem;"></p>
+    </div>
+    <button type="button" class="ad-close-btn" onclick="closeAdminModals()">&times;</button>
+  </div>
+  <div id="orm-body"></div>
+</div>
+
+<script>
+  window.__ORDERS_MAP__ = <%- JSON.stringify(
+    orders.reduce((acc, o) => { acc[o.orderId] = o; return acc; }, {})
+  ).replace(/</g, '\\u003c') %>;
+  window.__CAN_WRITE_ORDERS__ = <%= hasPermission('orders:write') ? 'true' : 'false' %>;
+</script>
+
+<%- include('partials/shell-end') %>

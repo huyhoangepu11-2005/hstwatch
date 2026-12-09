@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <meta name="admin-base" content="<%= typeof adminBase !== 'undefined' ? adminBase : '' %>">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Cổng Quản Trị | CHRONO LUXE' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<div id="ad-toast-wrap" class="ad-toast-wrap"></div>
+<div id="ad-backdrop" class="ad-backdrop" onclick="closeAdminModals()"></div>
+
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-mark">CL</span>
+      <div>
+        <strong>CHRONO ADMIN</strong>
+        <small>ISOLATED HOST :5002 / :5444</small>
+      </div>
+    </div>
+
+    <div class="sidebar-section-label">Vận hành cửa hàng</div>
+    <nav class="sidebar-nav">
+      <a href="<%= adminBase || '/' %>" class="sidebar-link <%= activeNav === 'dashboard' ? 'active' : '' %>">
+        <i class="fa-solid fa-chart-pie"></i> Tổng quan
+      </a>
+      <% if (hasPermission('orders:read')) { %>
+        <a href="<%= adminBase %>/orders" class="sidebar-link <%= activeNav === 'orders' ? 'active' : '' %>">
+          <i class="fa-solid fa-clipboard-check"></i> Đơn hàng &amp; Xác nhận
+        </a>
+      <% } %>
+      <% if (hasPermission('products:read')) { %>
+        <a href="<%= adminBase %>/products" class="sidebar-link <%= activeNav === 'products' ? 'active' : '' %>">
+          <i class="fa-solid fa-boxes-stacked"></i> Mặt hàng &amp; Kho
+        </a>
+      <% } %>
+      <% if (hasPermission('support:read')) { %>
+        <a href="<%= adminBase %>/customers" class="sidebar-link <%= activeNav === 'customers' ? 'active' : '' %>">
+          <i class="fa-solid fa-users-gear"></i> Hỗ trợ &amp; Phân quyền
+        </a>
+      <% } %>
+    </nav>
+
+    <% if (hasPermission('security:read')) { %>
+      <div class="sidebar-section-label" style="margin-top:12px;">An toàn Web (10 Slide)</div>
+      <nav class="sidebar-nav">
+        <a href="<%= adminBase %>/security" class="sidebar-link <%= activeNav === 'security' ? 'active' : '' %>">
+          <i class="fa-solid fa-shield-halved"></i> Trung tâm An ninh (SOC)
+        </a>
+      </nav>
+    <% } %>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-user-box">
+        <strong><%= currentUser ? currentUser.fullName : '' %></strong>
+        <span><%= currentUser ? currentUser.roleLabel : '' %></span>
+      </div>
+      <a href="<%= storefrontUrl %>" target="_blank" rel="noopener" class="sidebar-ext-link">
+        <span>Mở Storefront (:5001)</span>
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+      <% if (!isHttps) { %>
+        <a href="<%= httpsAdminUrl %>" class="sidebar-ext-link">
+          <span>Chuyển HTTPS (:5444)</span>
+          <i class="fa-solid fa-lock"></i>
+        </a>
+      <% } %>
+      <button type="button" class="sidebar-logout-btn" onclick="adminLogout()">
+        <i class="fa-solid fa-right-from-bracket"></i> Đăng xuất Quản trị
+      </button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <div>
+        <h1><%= typeof headerTitle !== 'undefined' ? headerTitle : 'Bảng Điều Khiển Quản Trị' %></h1>
+      </div>
+      <div class="admin-topbar-meta">
+        <span class="host-badge">
+          <i class="fa-solid fa-shield-check"></i>
+          <%= isHttps ? 'HTTPS/TLS + HSTS + 2FA' : 'HOST RIÊNG :5002 • 2FA ACTIVE' %>
+        </span>
+      </div>
+    </header>
+    <main class="admin-content">

@@ -1,0 +1,288 @@
+<%- include('partials/head', { pageTitle: 'Chính Sách Bảo Mật & Đào Tạo Nhận Thức | HSTWATCH • CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: 'security' }) %>
+
+<main class="container policy-page">
+  <section class="policy-hero">
+    <span class="editorial-kicker">CHÍNH SÁCH BẢO MẬT &amp; NHẬN THỨC AN TOÀN WEB (10 TRỤ CỘT)</span>
+    <h1 class="section-heading">Cam Kết An Toàn Thông Tin Tại HSTWATCH</h1>
+    <p class="section-sub">
+      Hệ thống HSTWATCH • CHRONO LUXE được thiết kế và vận hành đầy đủ theo 10 yêu cầu bảo mật web chuẩn OWASP — từ mã hóa đường truyền HTTPS/TLS, tường lửa ứng dụng WAF, xác thực Google ID Token + Gmail OTP đến đào tạo nhận thức và xử lý sự cố minh bạch.
+    </p>
+  </section>
+
+  <!-- Full 10 Security Pillars Grid (Mapping 1-to-1 with Slides 1–10) -->
+  <section class="policy-pillars-grid">
+    <article class="policy-card">
+      <div class="policy-num mono">01</div>
+      <h3>Cập Nhật Ứng Dụng &amp; Thư Viện</h3>
+      <p>Kiểm tra phiên bản Node.js, Express và EJS hàng tuần, chạy kiểm thử tương thích tự động và gỡ bỏ hoàn toàn các module dư thừa để thu nhỏ bề mặt tấn công.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">02</div>
+      <h3>Phân Quyền Tối Thiểu (Least Privilege)</h3>
+      <p>Áp dụng RBAC tách bạch 4 vai trò (Super Admin, Biên tập viên, Kiểm toán viên, Khách hàng), ghi nhật ký chi tiết và đánh giá quyền truy cập định kỳ.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">03</div>
+      <h3>Tường Lửa Ứng Dụng Web (WAF)</h3>
+      <p>Lọc theo thời gian thực mọi yêu cầu đầu vào nhằm chặn SQL Injection, XSS, Path Traversal, Command Injection, Prototype Pollution và tự động khóa IP vi phạm lặp lại.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">04</div>
+      <h3>Giám Sát SIEM &amp; Kiểm Thử Định Kỳ</h3>
+      <p>Tập trung nhật ký an ninh, phát hiện bất thường đăng nhập/OTP/WAF tức thời, chạy PenTest tự động 10 tiêu chí và xuất báo cáo Audit định kỳ.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">05</div>
+      <h3>Phòng Chống DDoS &amp; CDN Cache</h3>
+      <p>Rate Limiting 4 tầng (Global, API, Auth, Chatbot), giới hạn payload 256KB, hỗ trợ header Reverse-Proxy/Cloudflare và Cache-Control giảm tải máy chủ gốc.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">06</div>
+      <h3>Chính Sách Bảo Mật &amp; Nhận Thức</h3>
+      <p>Ban hành chính sách an toàn công khai, tổ chức đào tạo trắc nghiệm nhận thức cho đội ngũ vận hành/người dùng và quy trình phản ứng sự cố SLA rõ ràng.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">07</div>
+      <h3>Sao Lưu Đa Nơi &amp; Mã Hóa Ngoại Tuyến</h3>
+      <p>Sao lưu tự động định kỳ sang hai vùng lưu trữ tách biệt (Primary + Mirror Offsite), xác thực toàn vẹn SHA-256, phục hồi an toàn và xuất/giải mã AES-256-GCM ngoại tuyến.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">08</div>
+      <h3>Bảo Vệ Tài Khoản Quản Trị (MFA/2FA)</h3>
+      <p>Tách riêng Cổng Quản Trị ở máy chủ độc lập (:5002), bắt buộc xác thực 2 lớp TOTP (RFC 6238), mật khẩu &gt; 12 ký tự, chống tái sử dụng 5 mật khẩu cũ và chu kỳ đổi 90 ngày.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">09</div>
+      <h3>Bảo Mật Website Cơ Bản &amp; Google OTP</h3>
+      <p>Xác thực Google ID Token (RS256 JWKS) kết hợp Gmail OTP (HMAC-SHA256), CSRF Token, Escape HTML chống XSS, phiên bền vững HttpOnly Cookie và kiểm tra đầu vào chặt chẽ.</p>
+    </article>
+
+    <article class="policy-card">
+      <div class="policy-num mono">10</div>
+      <h3>HTTPS/TLS, HSTS &amp; Chống Mixed Content</h3>
+      <p>Mã hóa đường truyền bằng chứng chỉ X.509 v3 RSA-2048 (:5443 / :5444), hỗ trợ chuyển hướng HTTP &rarr; HTTPS, HSTS 1 năm và 100% tài nguyên tải qua HTTPS.</p>
+    </article>
+  </section>
+
+  <!-- Interactive Security Awareness Training Quiz (Slide 4 & Slide 6) -->
+  <section class="policy-awareness-box" style="margin: 28px 0; padding: 28px; border-radius: 20px; background: #fffdf9; border: 1px solid rgba(19, 58, 46, 0.12);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:14px; flex-wrap:wrap; margin-bottom:18px;">
+      <div>
+        <span class="editorial-kicker" style="font-size:0.7rem;">ĐÀO TẠO &amp; VĂN HÓA BẢO MẬT (SLIDE 4 &amp; SLIDE 6)</span>
+        <h2 style="margin:4px 0 0;">Kiểm Tra Nhận Thức An Toàn Thông Tin (5 Câu)</h2>
+      </div>
+      <span id="quiz-score-badge" class="mono" style="padding:6px 14px; border-radius:999px; background:#f3efe6; color:#133a2e; font-size:0.82rem; font-weight:700;">Chưa nộp bài</span>
+    </div>
+
+    <form id="awareness-quiz-form" onsubmit="gradeAwarenessQuiz(event)" style="display:grid; gap:14px;">
+      <div style="padding:14px 16px; border-radius:12px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.08);">
+        <strong style="display:block; margin-bottom:8px;">Câu 1: Khi nhận được email yêu cầu cung cấp mã OTP Gmail hoặc mật khẩu quản trị HSTWATCH, bạn nên làm gì?</strong>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q1" value="a" required> Gửi lại mã OTP để nhân viên hỗ trợ kiểm tra nhanh</label>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q1" value="b"> Tuyệt đối không chia sẻ và báo cáo nghi vấn Phishing tới đội SOC</label>
+      </div>
+
+      <div style="padding:14px 16px; border-radius:12px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.08);">
+        <strong style="display:block; margin-bottom:8px;">Câu 2: Yêu cầu độ dài tối thiểu đối với mật khẩu tài khoản Quản trị viên (Admin) theo chính sách là bao nhiêu?</strong>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q2" value="a" required> Trên 12 ký tự (tối thiểu 13 ký tự), gồm chữ HOA, thường, số, ký tự đặc biệt &amp; đổi mỗi 90 ngày</label>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q2" value="b"> 6 ký tự số dễ nhớ và dùng chung cho mọi dịch vụ</label>
+      </div>
+
+      <div style="padding:14px 16px; border-radius:12px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.08);">
+        <strong style="display:block; margin-bottom:8px;">Câu 3: Nguyên tắc "Least Privilege" (Cấp quyền tối thiểu) trong phân quyền RBAC có ý nghĩa gì?</strong>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q3" value="a" required> Cấp quyền Super Admin cho tất cả nhân viên để thao tác cho tiện</label>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q3" value="b"> Chỉ cấp đúng quyền cần thiết cho từng vai trò (Biên tập viên, Kiểm toán viên…) và rà soát định kỳ</label>
+      </div>
+
+      <div style="padding:14px 16px; border-radius:12px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.08);">
+        <strong style="display:block; margin-bottom:8px;">Câu 4: Vì sao website cần bật HTTPS kèm HSTS và loại bỏ Mixed Content?</strong>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q4" value="a" required> Để mã hóa toàn bộ dữ liệu đường truyền, chống nghe lén/chèn mã độc (MITM) và ép trình duyệt luôn dùng HTTPS</label>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q4" value="b"> Chỉ để đổi màu thanh địa chỉ trình duyệt cho đẹp</label>
+      </div>
+
+      <div style="padding:14px 16px; border-radius:12px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.08);">
+        <strong style="display:block; margin-bottom:8px;">Câu 5: Khi phát hiện lỗi bảo mật hoặc hành vi truy cập bất thường, quy trình đúng là gì?</strong>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q5" value="a" required> Bỏ qua vì đã có WAF tự lo</label>
+        <label style="display:block; margin:4px 0; cursor:pointer;"><input type="radio" name="q5" value="b"> Gửi báo cáo sự cố ngay cho SOC để nhận mã INC-xxxxxx và theo dõi xử lý trong vòng SLA</label>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+        <button type="submit" class="btn-primary-full" style="width:auto; padding:0 28px;">Chấm Điểm Nhận Thức Bảo Mật</button>
+        <span id="quiz-feedback" style="font-size:0.86rem; font-weight:600; color:#133a2e;"></span>
+      </div>
+    </form>
+  </section>
+
+  <!-- User Awareness & Incident Report + Status Lookup -->
+  <section class="policy-bottom-grid">
+    <div class="policy-awareness-box">
+      <h2>Khuyến Cáo An Toàn Cho Khách Hàng</h2>
+      <ul class="awareness-list">
+        <li><i class="fa-solid fa-check"></i><span>Luôn kiểm tra biểu tượng ổ khóa <strong>HTTPS</strong> trên trình duyệt trước khi đăng nhập hoặc đặt hàng.</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Không chia sẻ mã OTP Gmail hay phiên đăng nhập cho bất kỳ ai — nhân viên HSTWATCH không bao giờ hỏi mã OTP của bạn.</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Hệ thống xác thực trực tiếp qua <strong>Google Identity Services (ID Token)</strong> kết hợp <strong>Email OTP</strong> — website không bao giờ yêu cầu mật khẩu Google của bạn.</span></li>
+        <li><i class="fa-solid fa-check"></i><span>Đăng xuất khỏi tài khoản sau khi sử dụng trên máy tính công cộng hoặc thiết bị dùng chung.</span></li>
+      </ul>
+      <div class="policy-sla-box">
+        <strong>Quy trình phản ứng sự cố (Incident Response SLA):</strong>
+        <p>Tiếp nhận tự động &rarr; Phân loại mức độ trong 30 phút &rarr; Cô lập &amp; vá lỗi trong 4 giờ &rarr; Thông báo minh bạch tới người dùng bị ảnh hưởng.</p>
+      </div>
+
+      <!-- Incident Status Tracker -->
+      <div style="margin-top:20px; padding-top:16px; border-top:1px solid rgba(19,58,46,0.12);">
+        <strong style="display:block; margin-bottom:8px; color:#133a2e;">Tra Cứu Trạng Thái Sự Cố (Mã INC-xxxxxx)</strong>
+        <form onsubmit="lookupIncidentStatus(event)" style="display:flex; gap:8px;">
+          <input type="text" id="inc-lookup-id" placeholder="VD: INC-123456" required style="flex:1; height:42px; padding:0 12px; border:1px solid rgba(19,58,46,0.2); border-radius:10px; font-family:monospace;">
+          <button type="submit" class="btn-primary-full" style="width:auto; height:42px; padding:0 18px;">Tra cứu</button>
+        </form>
+        <div id="inc-lookup-result" style="margin-top:10px; font-size:0.84rem; display:none; padding:12px; border-radius:10px; background:#f8f5ef; border:1px solid rgba(19,58,46,0.12);"></div>
+      </div>
+    </div>
+
+    <div class="policy-incident-box">
+      <h2>Báo Cáo Sự Cố / Lỗ Hổng Bảo Mật</h2>
+      <p class="text-muted" style="margin-bottom:16px;">Phát hiện hành vi bất thường hoặc lỗ hổng? Hãy gửi trực tiếp tới Đội An Ninh (SOC) — hệ thống sẽ cấp mã sự cố <span class="mono">INC-xxxxxx</span> ngay lập tức.</p>
+
+      <div id="incident-alert" class="auth-alert" style="display:none;"></div>
+
+      <form id="incident-report-form" onsubmit="handleIncidentSubmit(event)">
+        <div class="form-row-2">
+          <div class="input-field">
+            <label for="inc-name">Họ tên người báo cáo</label>
+            <input type="text" id="inc-name" value="<%= currentUser ? currentUser.fullName : '' %>" placeholder="Có thể để trống (ẩn danh)">
+          </div>
+          <div class="input-field">
+            <label for="inc-email">Email nhận phản hồi</label>
+            <input type="email" id="inc-email" value="<%= currentUser ? currentUser.email : '' %>" placeholder="security@domain.com">
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="input-field">
+            <label for="inc-category">Phân loại sự cố</label>
+            <select id="inc-category">
+              <option value="Nghi vấn truy cập trái phép">Nghi vấn truy cập trái phép</option>
+              <option value="Lỗ hổng bảo mật web (XSS/SQLi/CSRF)">Lỗ hổng bảo mật web (XSS/SQLi/CSRF)</option>
+              <option value="Giả mạo lừa đảo (Phishing)">Giả mạo lừa đảo (Phishing)</option>
+              <option value="Rò rỉ dữ liệu khách hàng">Rò rỉ dữ liệu khách hàng</option>
+              <option value="Khác">Sự cố bảo mật khác</option>
+            </select>
+          </div>
+          <div class="input-field">
+            <label for="inc-severity">Mức độ nghiêm trọng</label>
+            <select id="inc-severity">
+              <option value="low">Thấp (Low)</option>
+              <option value="medium" selected>Trung bình (Medium)</option>
+              <option value="high">Cao (High)</option>
+              <option value="critical">Khẩn cấp (Critical)</option>
+            </select>
+          </div>
+        </div>
+        <div class="input-field">
+          <label for="inc-desc">Mô tả chi tiết sự cố *</label>
+          <textarea id="inc-desc" rows="4" required minlength="10" placeholder="Mô tả đường dẫn, thời điểm phát hiện và các bước tái hiện (tối thiểu 10 ký tự)..."></textarea>
+        </div>
+        <button type="submit" id="inc-submit-btn" class="btn-primary-full">Gửi Báo Cáo Tới Đội An Ninh (SOC)</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+  function gradeAwarenessQuiz(e) {
+    e.preventDefault();
+    const answers = { q1: 'b', q2: 'a', q3: 'b', q4: 'a', q5: 'b' };
+    let score = 0;
+    for (const [q, expected] of Object.entries(answers)) {
+      const picked = document.querySelector(`input[name="${q}"]:checked`)?.value;
+      if (picked === expected) score += 1;
+    }
+    const badge = document.getElementById('quiz-score-badge');
+    const fb = document.getElementById('quiz-feedback');
+    badge.textContent = `Điểm: ${score}/5`;
+    if (score === 5) {
+      badge.style.background = '#ecfdf5';
+      badge.style.color = '#065f46';
+      fb.textContent = 'Xuất sắc! Bạn đạt chứng nhận nhận thức An toàn thông tin cơ bản 5/5.';
+    } else {
+      badge.style.background = '#fef3c7';
+      badge.style.color = '#92400e';
+      fb.textContent = `Bạn đúng ${score}/5 câu. Hãy xem lại các trụ cột bảo mật ở trên và thử lại để đạt 5/5!`;
+    }
+  }
+
+  async function lookupIncidentStatus(e) {
+    e.preventDefault();
+    const id = document.getElementById('inc-lookup-id').value.trim().toUpperCase();
+    const out = document.getElementById('inc-lookup-result');
+    out.style.display = 'block';
+    out.textContent = 'Đang tra cứu trạng thái từ SOC...';
+    try {
+      const res = await fetch(`/api/security/incidents/${encodeURIComponent(id)}`);
+      const data = await res.json();
+      if (!data.success) {
+        out.textContent = data.message || 'Không tìm thấy mã sự cố này.';
+        return;
+      }
+      const inc = data.data;
+      const statusMap = { open: 'Mới tiếp nhận', investigating: 'Đang điều tra', resolved: 'Đã xử lý' };
+      out.innerHTML =
+        `<strong>${inc.incidentId}</strong> — <span style="color:#133a2e;font-weight:700;">${statusMap[inc.status] || inc.status}</span><br>` +
+        `Phân loại: ${inc.category} (${String(inc.severity).toUpperCase()})<br>` +
+        `Phản hồi SOC: ${inc.responseNote}`;
+    } catch {
+      out.textContent = 'Không thể kết nối máy chủ tra cứu.';
+    }
+  }
+
+  async function handleIncidentSubmit(e) {
+    e.preventDefault();
+    const alertEl = document.getElementById('incident-alert');
+    const btn = document.getElementById('inc-submit-btn');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    btn.disabled = true;
+    btn.textContent = 'Đang chuyển tới SOC...';
+    try {
+      const res = await fetch('/api/security/incidents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify({
+          reporterName: document.getElementById('inc-name').value.trim(),
+          reporterEmail: document.getElementById('inc-email').value.trim(),
+          category: document.getElementById('inc-category').value,
+          severity: document.getElementById('inc-severity').value,
+          description: document.getElementById('inc-desc').value.trim()
+        })
+      });
+      const data = await res.json();
+      alertEl.className = data.success ? 'auth-alert auth-alert-success' : 'auth-alert auth-alert-error';
+      alertEl.textContent = data.success
+        ? `Đã tiếp nhận báo cáo bảo mật! Mã sự cố: ${data.data.incidentId}. Bạn có thể dùng mã này để tra cứu trạng thái ngay bên trái.`
+        : (data.message || 'Gửi báo cáo thất bại.');
+      alertEl.style.display = 'flex';
+      if (data.success) {
+        document.getElementById('incident-report-form').reset();
+        const lookupInput = document.getElementById('inc-lookup-id');
+        if (lookupInput) lookupInput.value = data.data.incidentId;
+      }
+    } catch {
+      alertEl.className = 'auth-alert auth-alert-error';
+      alertEl.textContent = 'Không thể kết nối máy chủ.';
+      alertEl.style.display = 'flex';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Gửi Báo Cáo Tới Đội An Ninh (SOC)';
+    }
+  }
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

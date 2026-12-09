@@ -1,0 +1,185 @@
+<%- include('partials/head', { pageTitle: 'Tra Cứu Đơn Hàng | CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: 'orders' }) %>
+
+<main class="container orders-page">
+  <div class="order-search-hero">
+    <span class="eyebrow-pill" style="margin-bottom:10px;"><i class="fa-solid fa-truck-fast"></i> Theo Dõi Vận Đơn Thời Gian Thực</span>
+    <h1 class="section-heading">Tra Cứu Tình Trạng Đơn Hàng</h1>
+    <p class="section-sub">Nhập mã đơn hàng (VD: <strong class="mono text-accent">ORD-842190</strong>) hoặc số điện thoại đặt mua để kiểm tra tiến độ kiểm định & giao nhận.</p>
+    <form class="order-search-form" method="GET" action="/orders">
+      <input type="text" name="q" value="<%= query %>" placeholder="Nhập mã đơn ORD-xxxxxx hoặc số điện thoại...">
+      <button type="submit" class="btn-gold">
+        <i class="fa-solid fa-magnifying-glass"></i> Tra Cứu
+      </button>
+    </form>
+  </div>
+
+  <% if (query) { %>
+    <div style="margin-bottom: 24px;">
+      <div class="section-header-row" style="margin-bottom: 16px;">
+        <h3>Kết quả cho "<span class="text-accent"><%= query %></span>" (<%= matchedOrders.length %>)</h3>
+        <a href="/orders" class="reset-filter-link">Xóa tìm kiếm</a>
+      </div>
+
+      <% if (matchedOrders.length === 0) { %>
+        <div class="order-card" style="text-align:center; padding: 48px 20px;">
+          <i class="fa-solid fa-file-circle-question" style="font-size:2.6rem; color:var(--text-3); margin-bottom:10px;"></i>
+          <p>Không tìm thấy đơn hàng khớp với thông tin đã nhập.</p>
+          <p class="text-muted" style="font-size:0.86rem; margin-top:4px;">Gợi ý thử tra mã mẫu: <a href="/orders?q=ORD-842190" class="text-accent mono">ORD-842190</a> hoặc <a href="/orders?q=ORD-519304" class="text-accent mono">ORD-519304</a></p>
+        </div>
+      <% } else { %>
+        <% matchedOrders.forEach(order => {
+             const steps = ['pending', 'confirmed', 'shipping', 'delivered'];
+             const activeIdx = steps.indexOf(order.status);
+        %>
+          <div class="order-card">
+            <div class="order-card-head">
+              <div>
+                <div class="mono text-accent" style="font-size:1.15rem; font-weight:700;"><%= order.orderId %></div>
+                <div class="text-muted" style="font-size:0.82rem;">Ngày đặt: <%= new Date(order.createdAt).toLocaleString('vi-VN') %></div>
+              </div>
+              <span class="status-badge status-<%= order.status %>">
+                <i class="fa-solid fa-circle" style="font-size:0.45rem;"></i>
+                <%= STATUS_LABELS[order.status] || order.status %>
+              </span>
+            </div>
+
+            <% if (order.status === 'cancelled') { %>
+              <div style="background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); padding:12px 16px; border-radius:10px; color:#fca5a5; margin-bottom:18px;">
+                <i class="fa-solid fa-ban"></i> Đơn hàng này đã bị hủy.
+              </div>
+            <% } else { %>
+              <div class="order-timeline">
+                <div class="timeline-step <%= activeIdx >= 0 ? 'done' : '' %>">
+                  <i class="fa-solid fa-receipt"></i>
+                  <span>Chờ xác nhận</span>
+                </div>
+                <div class="timeline-step <%= activeIdx >= 1 ? 'done' : '' %>">
+                  <i class="fa-solid fa-magnifying-glass-chart"></i>
+                  <span>Kiểm định máy</span>
+                </div>
+                <div class="timeline-step <%= activeIdx >= 2 ? 'done' : '' %>">
+                  <i class="fa-solid fa-truck-fast"></i>
+                  <span>Đang giao hỏa tốc</span>
+                </div>
+                <div class="timeline-step <%= activeIdx >= 3 ? 'done' : '' %>">
+                  <i class="fa-solid fa-box-open"></i>
+                  <span>Hoàn tất</span>
+                </div>
+              </div>
+            <% } %>
+
+            <div class="order-details-grid">
+              <div>
+                <h4 style="font-size:0.9rem; color:var(--text-2); margin-bottom:10px;">Sản phẩm trong đơn</h4>
+                <% order.items.forEach(item => { %>
+                  <div class="cart-item" style="margin-bottom:10px; padding-bottom:10px;">
+                    <img src="<%= item.image %>" alt="<%= item.name %>" onerror="handleImgError(this)">
+                    <div class="cart-item-info">
+                      <h4><a href="/product/<%= item.id %>"><%= item.name %></a></h4>
+                      <div class="text-muted" style="font-size:0.82rem;">Số lượng: <%= item.qty %></div>
+                      <div class="cart-item-price"><%= (item.price * item.qty).toLocaleString('vi-VN') %> ₫</div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+              <div class="receipt-box" style="margin:0;">
+                <div class="summary-line"><span>Người nhận:</span><strong><%= order.customer.name %></strong></div>
+                <div class="summary-line"><span>Điện thoại:</span><span><%= order.customer.phone %></span></div>
+                <div class="summary-line"><span>Địa chỉ:</span><span><%= order.customer.address %></span></div>
+                <% if (order.shippingMethodLabel) { %>
+                  <div class="summary-line"><span>Giao hàng:</span><span><%= order.shippingMethodLabel %></span></div>
+                <% } %>
+                <div class="summary-line"><span>Thanh toán:</span><span><%= order.paymentMethod === 'bank' ? 'Chuyển khoản VietQR' : order.paymentMethod === 'installment' ? 'Trả góp 0%' : 'COD khi nhận hàng' %></span></div>
+                <% if (order.installmentPlan) { %>
+                  <div class="summary-line"><span>Gói trả góp:</span><span class="text-accent"><%= order.installmentPlan.bank %> • <%= order.installmentPlan.months %> tháng (~<%= order.installmentPlan.monthlyAmount.toLocaleString('vi-VN') %> ₫/th)</span></div>
+                <% } %>
+                <% if (order.giftWrap) { %>
+                  <div class="summary-line"><span>Dịch vụ kèm:</span><span class="text-accent">Gói quà cao cấp miễn phí</span></div>
+                <% } %>
+                <% if (order.invoice && order.invoice.needed) { %>
+                  <div class="summary-line"><span>Hóa đơn VAT:</span><span><%= order.invoice.companyName %> (MST: <%= order.invoice.taxCode %>)</span></div>
+                <% } %>
+                <% if (order.note) { %>
+                  <div class="summary-line"><span>Ghi chú:</span><span><%= order.note %></span></div>
+                <% } %>
+                <div class="summary-line"><span>Tạm tính:</span><span><%= (order.subtotal || order.total).toLocaleString('vi-VN') %> ₫</span></div>
+                <% if (order.discount > 0) { %>
+                  <div class="summary-line"><span>Ưu đãi (<%= order.promoCode %>):</span><span class="text-success">-<%= order.discount.toLocaleString('vi-VN') %> ₫</span></div>
+                <% } %>
+                <div class="summary-line"><span>Phí vận chuyển:</span><span><%= (order.shippingFee || 0) === 0 ? 'Miễn phí' : order.shippingFee.toLocaleString('vi-VN') + ' ₫' %></span></div>
+                <div class="summary-line summary-total"><span>Tổng cộng:</span><strong><%= order.total.toLocaleString('vi-VN') %> ₫</strong></div>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  <% } %>
+
+  <!-- Recent Orders on this device -->
+  <section id="recent-orders-section">
+    <div class="section-header-row" style="margin-bottom:14px;">
+      <div>
+        <h2 style="font-size:1.35rem;">Đơn Hàng Gần Đây Trên Thiết Bị Này</h2>
+        <p class="text-muted" style="font-size:0.86rem;">Tự động lưu lịch sử các mã đơn bạn đã đặt trên trình duyệt</p>
+      </div>
+    </div>
+    <div id="recent-orders-list" class="grid-cards" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));"></div>
+  </section>
+</main>
+
+<script>
+  async function loadRecentDeviceOrders() {
+    const container = document.getElementById('recent-orders-list');
+    if (!container) return;
+    let ids = [];
+    try {
+      ids = JSON.parse(localStorage.getItem('chrono_recent_orders') || '[]');
+    } catch {}
+    if (!ids.length) {
+      container.innerHTML = `
+        <div class="order-card" style="grid-column:1/-1; text-align:center; padding:32px;">
+          <p class="text-muted">Chưa có đơn hàng nào được đặt từ trình duyệt này.</p>
+          <p class="text-muted" style="font-size:0.84rem; margin-top:6px;">
+            Bạn có thể thử tra cứu mã đơn demo:
+            <a href="/orders?q=ORD-842190" class="mono text-accent">ORD-842190</a> hoặc
+            <a href="/orders?q=ORD-519304" class="mono text-accent">ORD-519304</a>
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    const cards = [];
+    for (const id of ids) {
+      try {
+        const res = await fetch(`/api/orders/${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if (data.success && data.data) {
+          const o = data.data;
+          cards.push(`
+            <div class="order-card" style="margin-bottom:0;">
+              <div class="order-card-head" style="margin-bottom:12px;">
+                <span class="mono text-accent" style="font-weight:700;">${escapeHtml(o.orderId)}</span>
+                <span class="status-badge status-${escapeHtml(o.status)}">${escapeHtml(o.statusHistory?.at(-1)?.label || o.status)}</span>
+              </div>
+              <p style="font-size:0.86rem; color:var(--text-2); margin-bottom:8px;">
+                ${o.items.map(i => `${escapeHtml(i.name)} ×${i.qty}`).join(', ')}
+              </p>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+                <strong class="text-accent">${formatVND(o.total)}</strong>
+                <a href="/orders?q=${encodeURIComponent(o.orderId)}" class="btn-ghost-sm">Xem chi tiết</a>
+              </div>
+            </div>
+          `);
+        }
+      } catch {}
+    }
+    container.innerHTML = cards.length ? cards.join('') : '<p class="text-muted">Không tải được danh sách đơn gần đây.</p>';
+  }
+  document.addEventListener('DOMContentLoaded', loadRecentDeviceOrders);
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

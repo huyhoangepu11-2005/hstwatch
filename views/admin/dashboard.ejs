@@ -1,0 +1,131 @@
+<%- include('partials/shell-start', { pageTitle: 'Tổng Quan | CHRONO Admin', headerTitle: 'Tổng Quan Vận Hành & An Ninh' }) %>
+
+<!-- KPI Summary -->
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label"><span>Tổng Doanh Thu Hợp Lệ</span><i class="fa-solid fa-coins" style="color:#9a7538;"></i></div>
+    <div class="kpi-value"><%= stats.totalRevenue.toLocaleString('vi-VN') %> ₫</div>
+    <div class="kpi-sub">Không tính đơn đã hủy</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label"><span>Đơn Chờ Xác Nhận</span><i class="fa-solid fa-hourglass-half text-warning"></i></div>
+    <div class="kpi-value"><%= stats.pendingOrders %> <span style="font-size:0.9rem; font-weight:500;" class="text-muted">/ <%= stats.totalOrders %> đơn</span></div>
+    <div class="kpi-sub"><a href="<%= adminBase %>/orders?status=pending" style="color:#133a2e; font-weight:600;">Xử lý xác nhận ngay &rarr;</a></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label"><span>Kho Đồng Hồ</span><i class="fa-solid fa-boxes-stacked text-success"></i></div>
+    <div class="kpi-value"><%= stats.totalProducts %> mẫu</div>
+    <div class="kpi-sub"><strong class="text-warning"><%= stats.lowStock %></strong> mẫu sắp hết hàng (&le; 5)</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label"><span>Điểm An Toàn Web (10 Slide)</span><i class="fa-solid fa-shield-halved text-success"></i></div>
+    <div class="kpi-value text-success"><%= selfAudit.grade %> <span class="mono" style="font-size:0.95rem;">(<%= selfAudit.score %>/100)</span></div>
+    <div class="kpi-sub">Mức đe dọa SIEM: <strong class="mono"><%= siemReport.threatLevel %></strong></div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <!-- Pending Orders Queue -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Hàng Đợi Đơn Cần Xác Nhận (<%= pendingOrders.length %>)</h2>
+        <p class="panel-sub">Kiểm tra nhanh và xác nhận đơn hàng mới ngay tại đây</p>
+      </div>
+      <a href="<%= adminBase %>/orders" class="btn btn-outline btn-sm">Quản lý tất cả đơn &rarr;</a>
+    </div>
+
+    <% if (pendingOrders.length === 0) { %>
+      <div style="text-align:center; padding:32px 16px; color:#6b7280;">
+        <i class="fa-regular fa-circle-check" style="font-size:2rem; color:#15803d; margin-bottom:8px;"></i>
+        <p>Tất cả đơn hàng đã được xác nhận và xử lý gọn gàng!</p>
+      </div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table class="ad-table">
+          <thead>
+            <tr>
+              <th>Mã Đơn</th>
+              <th>Khách Hàng</th>
+              <th>Tổng Tiền</th>
+              <th>Thao Tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% pendingOrders.slice(0, 6).forEach(o => { %>
+              <tr>
+                <td>
+                  <strong class="mono"><%= o.orderId %></strong>
+                  <div class="text-muted" style="font-size:0.74rem;"><%= new Date(o.createdAt).toLocaleString('vi-VN') %></div>
+                </td>
+                <td>
+                  <strong><%= o.customer.name %></strong>
+                  <div class="text-muted" style="font-size:0.76rem;"><%= o.customer.phone %></div>
+                </td>
+                <td><strong><%= o.total.toLocaleString('vi-VN') %> ₫</strong></td>
+                <td>
+                  <% if (hasPermission('orders:write')) { %>
+                    <button type="button" class="btn btn-success btn-sm" onclick="quickOrderAction('<%= o.orderId %>', 'confirmed')">
+                      <i class="fa-solid fa-check"></i> Xác nhận
+                    </button>
+                  <% } else { %>
+                    <span class="badge badge-neutral">Chỉ đọc</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </section>
+
+  <!-- Brand Sales + Low Stock Alerts -->
+  <div>
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h2>Sức Tiêu Thụ Theo Thương Hiệu</h2>
+          <p class="panel-sub">Tổng cộng <%= stats.totalSold %> chiếc đã xuất bán</p>
+        </div>
+      </div>
+      <%
+        const maxSold = Math.max(1, ...stats.brandSales.map(b => b.sold));
+        stats.brandSales.slice(0, 6).forEach(b => {
+          const pct = Math.round((b.sold / maxSold) * 100);
+      %>
+        <div class="bar-row">
+          <div class="bar-head">
+            <strong><%= b.brand %></strong>
+            <span class="mono text-muted"><%= b.sold %> chiếc</span>
+          </div>
+          <div class="bar-track"><div class="bar-fill" style="width:<%= pct %>%"></div></div>
+        </div>
+      <% }) %>
+    </section>
+
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h2>Cảnh Báo Tồn Kho Thấp (&le; 5)</h2>
+        </div>
+        <a href="<%= adminBase %>/products?stock=low" class="btn btn-outline btn-sm">Nhập kho &rarr;</a>
+      </div>
+      <% if (lowStockProducts.length === 0) { %>
+        <p class="text-muted">Kho hàng đang ở mức dồi dào.</p>
+      <% } else { %>
+        <% lowStockProducts.slice(0, 5).forEach(p => { %>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #f3f4f6;">
+            <div>
+              <strong style="font-size:0.84rem;"><%= p.name %></strong>
+              <div class="mono text-muted" style="font-size:0.72rem;"><%= p.sku %></div>
+            </div>
+            <span class="badge <%= p.stock <= 0 ? 'badge-out' : 'badge-warning' %>">Còn <%= p.stock %></span>
+          </div>
+        <% }) %>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

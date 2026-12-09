@@ -1,0 +1,88 @@
+<!-- Editorial Top Utility Strip -->
+<div class="top-bar">
+  <div class="container top-bar-inner">
+    <span class="top-bar-left">
+      <i class="fa-solid fa-certificate"></i> Kiểm định chính hãng 12 bước Thụy Sĩ &nbsp;•&nbsp; Bảo hành bộ máy 5 năm
+    </span>
+    <span class="top-bar-promo">
+      Ưu đãi trực tuyến: <strong>CHRONO10</strong> (-10%) &nbsp;•&nbsp;
+      <% if (typeof isHttps !== 'undefined' && isHttps) { %>
+        <span class="tls-pill"><i class="fa-solid fa-lock"></i> HTTPS/TLS</span>
+      <% } else if (typeof httpsStoreUrl !== 'undefined') { %>
+        <a href="<%= httpsStoreUrl %>" class="tls-pill tls-link" title="Mở phiên bản mã hóa HTTPS"><i class="fa-solid fa-shield-halved"></i> Chuyển sang HTTPS</a>
+      <% } %>
+    </span>
+  </div>
+</div>
+
+<!-- Main Editorial Header -->
+<header class="header">
+  <div class="container nav-wrap">
+    <a href="/" class="brand-logo" aria-label="CHRONO LUXE Trang chủ">
+      <span class="brand-mark">CL</span>
+      <span class="brand-wordmark">
+        <strong>CHRONO LUXE</strong>
+        <small>GENÈVE • HANOI • SAIGON</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" id="main-nav">
+      <a href="/#catalog" class="nav-link <%= activePage === 'home' ? 'active' : '' %>">Bộ sưu tập</a>
+      <a href="/orders" class="nav-link <%= activePage === 'orders' ? 'active' : '' %>">Tra cứu đơn hàng</a>
+      <a href="/account" class="nav-link <%= activePage === 'account' ? 'active' : '' %>">Tài khoản</a>
+      <a href="/support" class="nav-link <%= activePage === 'support' ? 'active' : '' %>">Hỗ trợ</a>
+      <a href="/security-policy" class="nav-link <%= activePage === 'security' ? 'active' : '' %>">Bảo mật</a>
+      <% if (typeof currentUser !== 'undefined' && currentUser && ['super_admin', 'editor', 'auditor'].includes(currentUser.role)) { %>
+        <a href="<%= typeof adminPortalUrl !== 'undefined' ? adminPortalUrl : 'http://localhost:5002' %>" target="_blank" rel="noopener" class="nav-link nav-admin-ext">
+          Cổng Quản trị <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.72rem;"></i>
+        </a>
+      <% } %>
+    </nav>
+
+    <div class="nav-actions">
+      <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+        <div class="user-session-chip" title="Mở tài khoản cá nhân — <%= currentUser.fullName %>">
+          <a href="/account" class="user-chip-profile-link">
+            <% if (currentUser.avatar) { %>
+              <img src="<%= currentUser.avatar %>" alt="<%= currentUser.fullName %>" class="user-avatar-img" referrerpolicy="no-referrer">
+            <% } else { %>
+              <span class="user-avatar-dot provider-<%= currentUser.authProvider || 'local' %>">
+                <% if (currentUser.authProvider === 'google') { %>
+                  <i class="fa-brands fa-google"></i>
+                <% } else if (currentUser.authProvider === 'facebook') { %>
+                  <i class="fa-brands fa-facebook-f"></i>
+                <% } else { %>
+                  <%= (currentUser.fullName || currentUser.username || 'U').charAt(0).toUpperCase() %>
+                <% } %>
+              </span>
+            <% } %>
+            <span class="user-session-name"><%= currentUser.fullName || currentUser.username %></span>
+            <% if (!currentUser.hasShippingProfile) { %>
+              <span class="user-missing-dot" title="Chưa đăng ký SĐT & Địa chỉ nhận hàng"></span>
+            <% } %>
+          </a>
+          <button type="button" class="logout-icon-btn" onclick="handleLogout()" title="Đăng xuất" aria-label="Đăng xuất">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      <% } else { %>
+        <a href="/login" class="btn-outline-sm">Đăng nhập</a>
+      <% } %>
+
+      <button id="open-wishlist-btn" class="icon-pill-btn" title="Danh sách yêu thích" aria-label="Danh sách yêu thích">
+        <i class="fa-regular fa-heart"></i>
+        <span class="pill-badge" id="wishlist-counter">0</span>
+      </button>
+
+      <button id="open-cart-btn" class="cart-trigger" aria-label="Mở giỏ hàng">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span class="cart-label">Giỏ hàng</span>
+        <span class="cart-badge" id="cart-counter">0</span>
+      </button>
+
+      <button id="mobile-menu-btn" class="mobile-menu-btn" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </div>
+</header>

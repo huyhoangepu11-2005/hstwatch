@@ -1,0 +1,430 @@
+<!-- Toast Notification Container -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<!-- Global Backdrop -->
+<div id="backdrop" class="backdrop"></div>
+
+<!-- Cart Drawer -->
+<aside id="cart-drawer" class="drawer" aria-label="Giỏ hàng">
+  <div class="drawer-header">
+    <div>
+      <h3><i class="fa-solid fa-bag-shopping text-accent"></i> Giỏ Hàng (<span id="cart-items-count">0</span>)</h3>
+      <p class="drawer-subtitle">Giao hàng bảo hiểm toàn quốc</p>
+    </div>
+    <button id="close-cart-btn" class="close-btn" aria-label="Đóng">&times;</button>
+  </div>
+
+  <div class="shipping-meter">
+    <div class="shipping-meter-text" id="shipping-progress-text">
+      Mua thêm 5.000.000 ₫ để được <strong>Miễn phí vận chuyển</strong>
+    </div>
+    <div class="shipping-meter-track">
+      <div class="shipping-meter-fill" id="shipping-progress-fill" style="width: 0%"></div>
+    </div>
+  </div>
+
+  <div class="drawer-body" id="cart-body"></div>
+
+  <div class="drawer-footer">
+    <div class="total-row">
+      <span>Tạm tính:</span>
+      <strong id="cart-total-price">0 ₫</strong>
+    </div>
+    <button class="checkout-btn" onclick="openCheckoutModal()">
+      <i class="fa-solid fa-lock"></i> Tiến Hành Thanh Toán
+    </button>
+  </div>
+</aside>
+
+<!-- Wishlist Drawer -->
+<aside id="wishlist-drawer" class="drawer" aria-label="Danh sách yêu thích">
+  <div class="drawer-header">
+    <div>
+      <h3><i class="fa-solid fa-heart text-accent"></i> Yêu Thích (<span id="wishlist-items-count">0</span>)</h3>
+      <p class="drawer-subtitle">Lưu giữ những tuyệt tác bạn quan tâm</p>
+    </div>
+    <button id="close-wishlist-btn" class="close-btn" aria-label="Đóng">&times;</button>
+  </div>
+  <div class="drawer-body" id="wishlist-body"></div>
+</aside>
+
+<!-- Compare Floating Dock -->
+<div id="compare-dock" class="compare-dock" aria-hidden="true">
+  <div class="compare-dock-inner">
+    <div class="compare-dock-info">
+      <span class="compare-dock-title"><i class="fa-solid fa-scale-balanced"></i> So sánh thông số (<span id="compare-count">0</span>/3)</span>
+      <div id="compare-dock-chips" class="compare-dock-chips"></div>
+    </div>
+    <div class="compare-dock-actions">
+      <button type="button" class="btn-ghost-sm" onclick="clearCompare()">Xóa hết</button>
+      <button type="button" class="btn-gold-sm" onclick="openCompareModal()">So sánh ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quick View Modal -->
+<div id="quick-view-modal" class="modal modal-lg" role="dialog" aria-modal="true">
+  <button class="modal-close-float" onclick="closeAllModals()" aria-label="Đóng">&times;</button>
+  <div id="quick-view-body" class="quick-view-body"></div>
+</div>
+
+<!-- Compare Specs Modal -->
+<div id="compare-modal" class="modal modal-xl" role="dialog" aria-modal="true">
+  <div class="modal-header">
+    <div>
+      <h3><i class="fa-solid fa-scale-balanced text-accent"></i> So Sánh Chi Tiết Bộ Máy & Chế Tác</h3>
+      <p class="modal-sub">Đánh giá trực diện tối đa 3 cỗ máy thời gian</p>
+    </div>
+    <button class="close-btn" onclick="closeAllModals()">&times;</button>
+  </div>
+  <div id="compare-table-wrap" class="compare-table-wrap"></div>
+</div>
+
+<!-- Checkout Modal (Giao diện Thanh Toán gọn gàng chuẩn Shopee Mobile) -->
+<div id="checkout-modal" class="modal modal-shopee" role="dialog" aria-modal="true" aria-label="Thanh toán đơn hàng">
+  <div class="shopee-co-header">
+    <div>
+      <h3>Thanh Toán</h3>
+      <p class="modal-sub">Xác nhận địa chỉ, lời nhắn, voucher &amp; phương thức thanh toán</p>
+    </div>
+    <button type="button" class="close-btn" onclick="closeAllModals()" aria-label="Đóng">&times;</button>
+  </div>
+
+  <!-- Trạng thái chặn khi CHƯA đăng ký Tên người nhận, SĐT & Địa chỉ -->
+  <div id="checkout-missing-profile" class="co-missing-box" style="display:none;">
+    <div class="co-missing-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+    <h4>Bạn chưa đăng ký SĐT và địa chỉ nhận hàng</h4>
+    <p>
+      Hệ thống yêu cầu bạn đăng ký <strong>Tên người nhận, Số điện thoại và Địa chỉ nhận đơn</strong> trong trang Tài khoản cá nhân trước khi có thể đặt mua hàng.
+    </p>
+    <div class="co-missing-actions">
+      <a href="/account?need_address=1#addresses" class="btn-primary-lg">
+        <i class="fa-solid fa-user-pen"></i> Đăng ký SĐT &amp; Địa chỉ ngay
+      </a>
+      <button type="button" class="btn-outline-sm" onclick="closeAllModals()">Đóng lại</button>
+    </div>
+  </div>
+
+  <!-- Luồng Thanh Toán 1 cột gọn gàng kiểu Shopee Mobile -->
+  <form id="checkout-form" class="shopee-co-form" onsubmit="handleCheckout(event)">
+    <div class="shopee-co-scroll">
+
+      <!-- 1. XÁC NHẬN ĐỊA CHỈ NHẬN HÀNG (Không cần nhập lại!) -->
+      <section class="shopee-block shopee-address-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-solid fa-location-dot" style="color:var(--forest);"></i> Địa chỉ nhận hàng</span>
+          <button type="button" id="toggle-addr-picker-btn" class="shopee-change-link" onclick="toggleAddressPicker()">
+            Thay đổi <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <div id="selected-address-display" class="selected-addr-summary"></div>
+
+        <!-- Danh sách chọn nhanh nhiều địa chỉ / SĐT đã lưu -->
+        <div id="checkout-address-picker" class="addr-picker-drawer" style="display:none;">
+          <div id="checkout-address-options" class="addr-picker-options"></div>
+          <a href="/account#addresses" class="addr-add-link">
+            <i class="fa-solid fa-plus"></i> Thêm hoặc chỉnh sửa địa chỉ trong Tài khoản
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. SẢN PHẨM ĐẶT MUA -->
+      <section class="shopee-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-solid fa-bag-shopping" style="color:var(--forest);"></i> Sản phẩm đặt mua</span>
+        </div>
+        <div id="checkout-items-summary" class="checkout-items-summary"></div>
+      </section>
+
+      <!-- 3. GHI CHÚ KHÁCH HÀNG -->
+      <section class="shopee-block">
+        <div class="shopee-note-row">
+          <label for="cust-note"><i class="fa-regular fa-pen-to-square"></i> Lời nhắn</label>
+          <input type="text" id="cust-note" placeholder="Lưu ý cho cửa hàng (VD: Cắt mắt dây 17cm, giao giờ hành chính)...">
+        </div>
+        <div class="shopee-extras-inline">
+          <label class="shopee-mini-check">
+            <input type="checkbox" id="co-gift-wrap">
+            <span>Gói quà cao cấp (Miễn phí)</span>
+          </label>
+          <label class="shopee-mini-check">
+            <input type="checkbox" id="co-vat-toggle" onchange="toggleVatFields()">
+            <span>Xuất hóa đơn VAT</span>
+          </label>
+        </div>
+        <div id="co-vat-fields" class="co-vat-fields" style="display:none;">
+          <div class="form-row-2">
+            <div class="input-field" style="margin-bottom:0;">
+              <label for="co-company-name">Tên doanh nghiệp *</label>
+              <input type="text" id="co-company-name" placeholder="Công ty TNHH / Cổ phần...">
+            </div>
+            <div class="input-field" style="margin-bottom:0;">
+              <label for="co-tax-code">Mã số thuế *</label>
+              <input type="text" id="co-tax-code" placeholder="VD: 0101234567">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PHƯƠNG THỨC VẬN CHUYỂN -->
+      <section class="shopee-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-solid fa-truck-fast" style="color:var(--forest);"></i> Phương thức vận chuyển</span>
+        </div>
+        <div class="shipping-methods-grid">
+          <label class="payment-option">
+            <input type="radio" name="shippingMethod" value="standard" checked onchange="renderCheckoutSummary()">
+            <div class="payment-card shipping-card-compact">
+              <div>
+                <strong>Tiêu chuẩn bảo hiểm</strong>
+                <span>1–3 ngày • Free từ 5tr</span>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="shippingMethod" value="express" onchange="renderCheckoutSummary()">
+            <div class="payment-card shipping-card-compact">
+              <div>
+                <strong>Hỏa tốc 2 giờ</strong>
+                <span>Nội thành • +100.000 ₫</span>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="shippingMethod" value="pickup" onchange="renderCheckoutSummary()">
+            <div class="payment-card shipping-card-compact">
+              <div>
+                <strong>Nhận tại Boutique</strong>
+                <span>HN / TP.HCM • Miễn phí</span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 5. VOUCHER / MÃ GIẢM GIÁ -->
+      <section class="shopee-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-solid fa-ticket" style="color:var(--accent);"></i> Voucher CHRONO LUXE</span>
+          <a href="/account#vouchers" class="shopee-change-link">Kho voucher <i class="fa-solid fa-chevron-right"></i></a>
+        </div>
+        <div class="promo-input-group">
+          <input type="text" id="promo-code-input" placeholder="Nhập hoặc bấm chọn voucher bên dưới...">
+          <button type="button" id="apply-promo-btn" onclick="applyPromoCode()">Áp dụng</button>
+        </div>
+        <div id="checkout-voucher-chips" class="promo-chips">
+          <button type="button" class="promo-chip" onclick="quickFillPromo('CHRONO10')">CHRONO10 (-10%)</button>
+          <button type="button" class="promo-chip" onclick="quickFillPromo('LUXE500')">LUXE500 (-500k)</button>
+          <button type="button" class="promo-chip" onclick="quickFillPromo('VIP2026')">VIP2026 (-1.5tr)</button>
+          <button type="button" class="promo-chip" onclick="quickFillPromo('FREESHIP')">FREESHIP</button>
+        </div>
+        <div id="promo-feedback" class="promo-feedback"></div>
+      </section>
+
+      <!-- 6. PHƯƠNG THỨC THANH TOÁN -->
+      <section class="shopee-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-regular fa-credit-card" style="color:var(--forest);"></i> Phương thức thanh toán</span>
+        </div>
+        <div class="payment-methods">
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="cod" checked onchange="updatePaymentDetailPanel()">
+            <div class="payment-card">
+              <i class="fa-solid fa-money-bill-wave"></i>
+              <div>
+                <strong>Thanh toán khi nhận hàng (COD)</strong>
+                <span>Mở hộp đồng kiểm ngoại quan &amp; thẻ bảo hành trước khi trả tiền</span>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="bank" onchange="updatePaymentDetailPanel()">
+            <div class="payment-card">
+              <i class="fa-solid fa-qrcode"></i>
+              <div>
+                <strong>Chuyển khoản ngân hàng / VietQR 24/7</strong>
+                <span>Xác nhận tức thì • Ưu tiên xuất kho &amp; kiểm định</span>
+              </div>
+            </div>
+          </label>
+          <label class="payment-option">
+            <input type="radio" name="paymentMethod" value="installment" onchange="updatePaymentDetailPanel()">
+            <div class="payment-card">
+              <i class="fa-regular fa-credit-card"></i>
+              <div>
+                <strong>Trả góp 0% qua thẻ tín dụng</strong>
+                <span>Kỳ hạn linh hoạt 3 – 12 tháng, không phí ẩn</span>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <div id="payment-detail-cod" class="payment-detail-box active" style="display:none;"></div>
+
+        <div id="payment-detail-bank" class="payment-detail-box">
+          <div class="bank-qr-preview">
+            <div class="bank-qr-info">
+              <div style="font-weight:700; color:var(--forest);">Techcombank — Chi nhánh Hà Nội</div>
+              <div>Chủ TK: <strong>CÔNG TY CP CHRONO LUXE VN</strong></div>
+              <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                <span>STK: <strong class="mono text-accent">190388688888</strong></span>
+                <button type="button" class="btn-ghost-sm" style="padding:3px 9px; font-size:0.74rem;" onclick="copyBankAccount()">
+                  <i class="fa-regular fa-copy"></i> Sao chép
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="payment-detail-installment" class="payment-detail-box">
+          <div style="width:100%;">
+            <div class="form-row-2" style="margin-bottom:8px;">
+              <div class="input-field" style="margin-bottom:0;">
+                <label for="co-inst-bank">Ngân hàng thẻ</label>
+                <select id="co-inst-bank" onchange="renderCheckoutSummary()">
+                  <option value="Techcombank">Techcombank</option>
+                  <option value="Vietcombank">Vietcombank</option>
+                  <option value="VPBank">VPBank</option>
+                  <option value="Sacombank">Sacombank</option>
+                  <option value="HSBC">HSBC Việt Nam</option>
+                </select>
+              </div>
+              <div class="input-field" style="margin-bottom:0;">
+                <label for="co-inst-months">Kỳ hạn 0%</label>
+                <select id="co-inst-months" onchange="renderCheckoutSummary()">
+                  <option value="3">3 tháng (0%)</option>
+                  <option value="6" selected>6 tháng (0%)</option>
+                  <option value="9">9 tháng (0%)</option>
+                  <option value="12">12 tháng (0%)</option>
+                </select>
+              </div>
+            </div>
+            <div class="summary-line" style="padding:0;">
+              <span>Dự kiến góp hàng tháng:</span>
+              <strong id="co-inst-monthly" style="color:var(--forest);">0 ₫ / tháng</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. CHI TIẾT THANH TOÁN -->
+      <section class="shopee-block">
+        <div class="shopee-block-head">
+          <span class="shopee-block-title"><i class="fa-solid fa-receipt" style="color:var(--forest);"></i> Chi tiết thanh toán</span>
+        </div>
+        <div class="summary-line"><span>Tổng tiền hàng</span><span id="co-subtotal">0 ₫</span></div>
+        <div class="summary-line"><span>Tổng tiền phí vận chuyển</span><span id="co-shipping">0 ₫</span></div>
+        <div class="summary-line"><span>Tổng cộng Voucher giảm giá</span><span id="co-discount" class="text-success">-0 ₫</span></div>
+        <div class="summary-line summary-total"><span>Tổng thanh toán</span><strong id="co-total">0 ₫</strong></div>
+      </section>
+
+    </div>
+
+    <!-- Sticky Bottom Bar kiểu Shopee Mobile -->
+    <div class="shopee-sticky-bar">
+      <div class="shopee-sticky-total">
+        <span>Tổng thanh toán</span>
+        <strong id="co-sticky-total">0 ₫</strong>
+      </div>
+      <button type="submit" id="submit-order-btn" class="shopee-order-btn">
+        Đặt hàng
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Order Success Receipt Modal -->
+<div id="order-success-modal" class="modal modal-md" role="dialog" aria-modal="true">
+  <button class="modal-close-float" onclick="closeAllModals()" aria-label="Đóng">&times;</button>
+  <div id="order-success-body" class="order-success-body"></div>
+</div>
+
+<!-- Concierge / VIP Consultation Modal -->
+<div id="consult-modal" class="modal modal-md" role="dialog" aria-modal="true">
+  <div class="modal-header">
+    <div>
+      <h3><i class="fa-solid fa-gem text-accent"></i> Đặt Lịch Tư Vấn Riêng (VIP)</h3>
+      <p class="modal-sub">Chuyên gia đồng hồ liên hệ trong 15 phút hoặc đón tiếp tại Boutique</p>
+    </div>
+    <button class="close-btn" onclick="closeAllModals()">&times;</button>
+  </div>
+  <form id="consult-form" onsubmit="handleConsultSubmit(event)">
+    <div class="input-field">
+      <label>Họ và tên quý khách *</label>
+      <input type="text" id="consult-name" required placeholder="Trần Minh Anh">
+    </div>
+    <div class="form-row-2">
+      <div class="input-field">
+        <label>Số điện thoại *</label>
+        <input type="tel" id="consult-phone" required placeholder="09xxxxxxxx">
+      </div>
+      <div class="input-field">
+        <label>Ngày hẹn dự kiến</label>
+        <input type="date" id="consult-date">
+      </div>
+    </div>
+    <div class="input-field">
+      <label>Mẫu đồng hồ quan tâm</label>
+      <input type="text" id="consult-product" placeholder="VD: Omega Speedmaster, Tissot Powermatic...">
+    </div>
+    <div class="input-field">
+      <label>Nhu cầu tư vấn</label>
+      <textarea id="consult-message" rows="3" placeholder="Đo size cổ tay, kiểm định đồng hồ hoặc đặt xem tại showroom..."></textarea>
+    </div>
+    <button type="submit" class="submit-order-btn">Gửi Yêu Cầu Tư Vấn</button>
+  </form>
+</div>
+
+<!-- Floating Horology Concierge Chatbot Widget -->
+<button type="button" id="chatbot-fab" class="chatbot-fab" onclick="toggleChatbot()" aria-label="Mở chuyên viên tư vấn đồng hồ CHRONO">
+  <span class="chatbot-fab-dot"></span>
+  <i class="fa-regular fa-comments"></i>
+  <span class="chatbot-fab-label">Tư vấn đồng hồ</span>
+</button>
+
+<section id="chatbot-panel" class="chatbot-panel" aria-label="Chuyên viên tư vấn đồng hồ CHRONO LUXE" aria-hidden="true">
+  <div class="chatbot-header">
+    <div class="chatbot-head-left">
+      <div class="chatbot-avatar">CL</div>
+      <div>
+        <h4>Chuyên Viên Horology</h4>
+        <span class="chatbot-status"><span class="status-online-dot"></span> Trực tuyến • Tư vấn size, bộ máy &amp; đơn hàng</span>
+      </div>
+    </div>
+    <div class="chatbot-head-actions">
+      <button type="button" class="chatbot-head-btn" onclick="sendChatbotQuick('Tìm đồng hồ theo nhu cầu')" title="Chọn mẫu theo nhu cầu (3 bước)">
+        <i class="fa-regular fa-compass"></i>
+      </button>
+      <button type="button" class="chatbot-head-btn" onclick="resetChatbot()" title="Làm mới hội thoại">
+        <i class="fa-solid fa-rotate-right"></i>
+      </button>
+      <button type="button" class="chatbot-head-btn" onclick="toggleChatbot(false)" aria-label="Đóng">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Interactive Mode Bar inside Chat -->
+  <div class="chatbot-mode-strip">
+    <button type="button" onclick="sendChatbotQuick('Tìm đồng hồ theo nhu cầu')"><i class="fa-solid fa-sliders"></i> Chọn mẫu 3 bước</button>
+    <button type="button" onclick="sendChatbotQuick('Cổ tay 16.5 cm đeo size nào')"><i class="fa-solid fa-ruler"></i> Tính size cổ tay</button>
+    <button type="button" onclick="sendChatbotQuick('So sánh Seiko và Tissot')"><i class="fa-solid fa-scale-balanced"></i> So sánh mẫu</button>
+  </div>
+
+  <div id="chatbot-messages" class="chatbot-messages"></div>
+
+  <div id="chatbot-quick-replies" class="chatbot-quick-replies">
+    <button type="button" onclick="sendChatbotQuick('Gợi ý đồng hồ bán chạy')">Bán chạy nhất</button>
+    <button type="button" onclick="sendChatbotQuick('Đồng hồ dưới 15 triệu')">Dưới 15 triệu</button>
+    <button type="button" onclick="sendChatbotQuick('Chuẩn kháng nước ATM là gì')">Chống nước ATM</button>
+    <button type="button" onclick="sendChatbotQuick('Cách bảo dưỡng đồng hồ cơ')">Bảo dưỡng cơ</button>
+    <button type="button" onclick="sendChatbotQuick('Mã giảm giá hiện có')">Mã ưu đãi</button>
+    <button type="button" onclick="sendChatbotQuick('ORD-842190')">Tra đơn mẫu</button>
+  </div>
+
+  <form class="chatbot-input-bar" onsubmit="handleChatbotSubmit(event)">
+    <input type="text" id="chatbot-input" autocomplete="off" placeholder="VD: cổ tay 16.5cm, so sánh Seiko & Tissot, ORD-842190...">
+    <button type="submit" aria-label="Gửi tin nhắn"><i class="fa-solid fa-paper-plane"></i></button>
+  </form>
+</section>

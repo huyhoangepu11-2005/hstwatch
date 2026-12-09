@@ -1,0 +1,87 @@
+<!-- Editorial Boutique Footer -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="/" class="brand-logo footer-logo">
+          <span class="brand-mark">CL</span>
+          <span class="brand-wordmark">
+            <strong>CHRONO LUXE</strong>
+            <small>HAUTE HORLOGERIE BOUTIQUE</small>
+          </span>
+        </a>
+        <p class="footer-desc">
+          Nhà phân phối đồng hồ cơ học và cao cấp chính hãng từ Thụy Sĩ &amp; Nhật Bản. Minh bạch nguồn gốc, kiểm định 12 bước trên máy Timegrapher và bảo hành 5 năm toàn diện.
+        </p>
+        <div class="footer-badges">
+          <span><i class="fa-solid fa-certificate"></i> Chính hãng 100%</span>
+          <span><i class="fa-solid fa-shield-halved"></i> Bảo mật OWASP &amp; WAF</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Bộ Sưu Tập</h4>
+        <ul>
+          <li><a href="/#catalog">Tất cả đồng hồ</a></li>
+          <li><a href="/?category=C%C6%A1+T%E1%BB%B1+%C4%90%E1%BB%99ng#catalog">Đồng hồ Cơ Tự Động</a></li>
+          <li><a href="/?category=Dress+Watch#catalog">Dress Watch Công Sở</a></li>
+          <li><a href="/?category=Th%E1%BB%83+Thao#catalog">Thể Thao &amp; Lặn 200m</a></li>
+          <li><a href="/?category=L%C3%AAn+C%C3%B3t+Tay#catalog">Lên Cót Tay Sưu Tầm</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Dịch Vụ &amp; An Toàn</h4>
+        <ul>
+          <li><a href="/orders">Tra cứu &amp; Theo dõi vận đơn</a></li>
+          <li><a href="/support">Trung tâm Hỗ trợ &amp; Bảo hành</a></li>
+          <li><a href="/security-policy">Chính sách Bảo mật &amp; Báo cáo sự cố</a></li>
+          <li><a href="javascript:void(0)" onclick="openConsultModal()">Đặt lịch lên tay tại Boutique</a></li>
+          <li><a href="javascript:void(0)" onclick="toggleChatbot(true)">Tư vấn chọn đồng hồ trực tuyến</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Hệ Thống Boutique</h4>
+        <ul class="footer-contact">
+          <li><i class="fa-solid fa-location-dot"></i> 88 Lý Thường Kiệt, Hoàn Kiếm, Hà Nội</li>
+          <li><i class="fa-solid fa-location-dot"></i> 68 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh</li>
+          <li><i class="fa-solid fa-phone-volume"></i> Hotline: 1900 6868 (08:30 – 21:30)</li>
+          <li><i class="fa-solid fa-envelope"></i> concierge@chronoluxe.vn</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 CHRONO LUXE Horology. Hệ thống tách biệt Storefront (:5001/:5443) &amp; Admin Host (:5002/:5444).</p>
+      <div class="footer-payments">
+        <span>VISA</span>
+        <span>MasterCard</span>
+        <span>VietQR</span>
+        <span>COD Đồng Kiểm</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  window.__CURRENT_USER__ = <%- JSON.stringify(
+    typeof currentUser !== 'undefined' && currentUser
+      ? {
+          id: currentUser.id,
+          username: currentUser.username,
+          fullName: currentUser.fullName,
+          email: currentUser.email,
+          hasShippingProfile: currentUser.hasShippingProfile,
+          addresses: currentUser.addresses || [],
+          savedVouchers: currentUser.savedVouchers || []
+        }
+      : null
+  ).replace(/</g, '\\u003c') %>;
+</script>
+<script src="/js/app.js"></script>
+<% if (typeof extraScript !== 'undefined' && extraScript) { %>
+  <script src="<%= extraScript %>"></script>
+<% } %>
+</body>
+</html>

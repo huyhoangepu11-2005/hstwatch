@@ -1,0 +1,87 @@
+{
+  "store": {
+    "name": "CHRONO LUXE Horology",
+    "hotline": "1900 6868",
+    "hours": "08:30 – 21:30 hàng ngày (kể cả T7 & CN)",
+    "email": "concierge@chronoluxe.vn",
+    "boutiques": [
+      { "city": "Hà Nội", "address": "88 Lý Thường Kiệt, Quận Hoàn Kiếm, Hà Nội" },
+      { "city": "TP. Hồ Chí Minh", "address": "68 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh" }
+    ],
+    "warranty": "2 năm bảo hành quốc tế chính hãng + 3 năm bảo hành bộ máy tại phòng kỹ thuật CHRONO LUXE (tổng 5 năm). Miễn phí lau dầu vệ sinh siêu âm năm đầu, đổi mới trong 15 ngày nếu có lỗi nhà sản xuất và đền gấp 10 lần nếu phát hiện hàng giả."
+  },
+  "wristSizeGuide": [
+    {
+      "minCm": 13,
+      "maxCm": 15.5,
+      "recommendedMm": [36, 39],
+      "label": "Cổ tay nhỏ (dưới 15.5 cm)",
+      "advice": "Nên ưu tiên mặt số gọn 36mm – 39mm, vỏ mỏng dưới 10.5mm để đeo ôm tay và thanh lịch."
+    },
+    {
+      "minCm": 15.5,
+      "maxCm": 17.5,
+      "recommendedMm": [38, 41],
+      "label": "Cổ tay trung bình chuẩn nam Á (15.5 – 17.5 cm)",
+      "advice": "Khoảng size đẹp nhất là 38mm – 41mm. Bạn hợp hầu hết dòng Dress Watch và Automatic cổ điển."
+    },
+    {
+      "minCm": 17.5,
+      "maxCm": 19.5,
+      "recommendedMm": [40, 43],
+      "label": "Cổ tay lớn (17.5 – 19.5 cm)",
+      "advice": "Size 40mm – 43mm tạo tỷ lệ nam tính, rất hợp đồng hồ Chronograph hoặc đồng hồ lặn Diver."
+    },
+    {
+      "minCm": 19.5,
+      "maxCm": 25,
+      "recommendedMm": [42, 46],
+      "label": "Cổ tay rất lớn (trên 19.5 cm)",
+      "advice": "Nên chọn size 42mm – 45.5mm như G-Shock GA-2100, Omega Speedmaster 42mm hoặc Seiko Prospex Diver."
+    }
+  ],
+  "topics": [
+    {
+      "id": "movements",
+      "title": "Phân biệt các loại bộ máy đồng hồ",
+      "keywords": ["bo may", "automatic", "co tu dong", "quartz", "pin", "eco-drive", "eco drive", "len cot tay", "hand-winding", "powermatic", "co-axial", "may co la gi"],
+      "answer": "Tại CHRONO LUXE có 4 dòng bộ máy chính:\n• Automatic (Cơ tự động): Tự lên cót nhờ chuyển động cổ tay (VD: Seiko 4R35, Tissot Powermatic 80 trữ cót 80h). Kim giây trôi mượt, giá trị sưu tầm cao.\n• Hand-winding (Lên cót tay): Vặn núm lên cót thủ công giúp vỏ mỏng hơn và ngắm trọn bánh răng lộ cơ (VD: Hamilton Khaki H-50, Orient Star Skeleton).\n• Eco-Drive / Solar: Sạc bằng mọi nguồn sáng, không cần thay pin suốt 7–10 năm, siêu mỏng (VD: Citizen Stiletto 4.7mm).\n• Quartz (Pin): Sai số cực thấp (±15 giây/tháng), bền bỉ chống sốc (VD: Casio G-Shock CasiOak).",
+      "suggestions": ["Đồng hồ Automatic bán chạy", "Đồng hồ Eco-Drive siêu mỏng", "Cách bảo dưỡng đồng hồ cơ"]
+    },
+    {
+      "id": "water_resistance",
+      "title": "Chuẩn kháng nước đồng hồ (ATM / Mét)",
+      "keywords": ["chong nuoc", "khang nuoc", "di boi", "di tam", "di mua", "atm", "30m", "50m", "100m", "200m", "diver", "lan"],
+      "answer": "Hướng dẫn dùng đồng hồ theo chuẩn kháng nước thực tế:\n• 3 ATM (30m): Chỉ chịu rửa tay nhẹ, đi mưa nhỏ. Không đeo tắm hoặc bơi (VD: Tissot Le Locle, Longines Moonphase, Citizen Stiletto).\n• 5 ATM (50m): Rửa tay, đi mưa lớn, tắm nước lạnh nhẹ (tránh nước nóng/xông hơi gây hỏng gioăng cao su).\n• 10 ATM (100m): Bơi lội bề mặt thoải mái.\n• 20 ATM (200m): Chống nước chuyên nghiệp — bơi lội, lặn biển thoải mái (VD: Seiko Prospex Diver 200M, Casio G-Shock GA-2100).\nLưu ý: Không bấm nút hoặc rút núm vặn khi đồng hồ đang ướt!",
+      "suggestions": ["Gợi ý đồng hồ đi bơi 200m", "So sánh Seiko Prospex và G-Shock", "Chính sách bảo hành"]
+    },
+    {
+      "id": "glass_materials",
+      "title": "Mặt kính Sapphire, Hardlex và dây đeo",
+      "keywords": ["kinh sapphire", "sapphire", "hardlex", "mineral", "chong xuoc", "mat kinh", "day da", "day thep", "316l", "day nato", "vat lieu"],
+      "answer": "So sánh nhanh mặt kính & dây đeo phổ biến:\n• Kính Sapphire: Độ cứng 9/10 Mohs (chỉ thua kim cương), chống trầy xước gần như tuyệt đối khi sử dụng hàng ngày.\n• Kính Hardlex (độc quyền Seiko): Chịu va đập tốt hơn kính thường và dễ tạo dáng cong cổ điển cho dòng Presage.\n• Kính Mineral (khoáng): Chịu lực tốt, dễ đánh bóng lại, phổ biến trên đồng hồ thể thao.\n• Dây đeo: Dây thép 316L bền bỉ kháng nước tốt; dây da cá sấu/da bê sang trọng ôm tay (nên hạn chế ngâm nước); dây NATO thoáng nhẹ kiểu quân đội.",
+      "suggestions": ["Đồng hồ kính Sapphire dưới 20 triệu", "Tư vấn chọn size cổ tay", "Tìm đồng hồ theo nhu cầu"]
+    },
+    {
+      "id": "watch_care",
+      "title": "Bảo dưỡng, lau dầu & cách chỉnh lịch an toàn",
+      "keywords": ["bao duong", "lau dau", "chinh gio", "chinh lich", "nhiem tu", "sai so", "len cot", "dung kim", "cach dung", "ve sinh"],
+      "answer": "4 nguyên tắc vàng giúp đồng hồ cơ bền bỉ hàng chục năm:\n1. Khung giờ CẤM chỉnh lịch ngày nhanh: Từ 21:00 đến 03:00 sáng (lúc bánh răng lịch đang ăn khớp — chỉnh nhanh giờ này dễ gãy bánh răng lịch).\n2. Lau dầu định kỳ: Nên bảo dưỡng & thay gioăng chống nước mỗi 3–5 năm (CHRONO LUXE tặng miễn phí lần lau dầu năm đầu).\n3. Tránh từ trường mạnh: Không đặt đồng hồ sát loa, nam châm túi xách hoặc bếp từ (trừ dòng kháng từ cao như Omega 15.000 Gauss, Tissot Nivachron).\n4. Lên cót tay: Nếu lâu không đeo, xoay núm theo chiều kim đồng hồ 20–30 vòng nhẹ trước khi đeo.",
+      "suggestions": ["Đặt lịch lau dầu / hỗ trợ", "Chính sách bảo hành 5 năm", "Đồng hồ trữ cót 80 giờ"]
+    },
+    {
+      "id": "authenticity",
+      "title": "Quy trình kiểm định 12 bước chính hãng",
+      "keywords": ["chinh hang", "hang gia", "fake", "kiem dinh", "phan biet", "uy tin", "the bao hanh", "fullbox"],
+      "answer": "Mỗi sản phẩm xuất kho tại CHRONO LUXE đều đi qua 12 bước kiểm định chuẩn Thụy Sĩ:\n• Đối chiếu số seri khắc vỏ/nắp đáy trùng khớp 100% với thẻ bảo hành quốc tế & sổ hãng.\n• Đo biên độ dao động và sai số trên máy Timegrapher Thụy Sĩ.\n• Kiểm tra độ kín áp suất nước bằng máy thử chân không.\n• Cam kết đền gấp 10 lần giá trị nếu phát hiện bất kỳ dấu hiệu không chính hãng nào.",
+      "suggestions": ["Đặt lịch xem tại showroom", "Chính sách bảo hành", "Gợi ý đồng hồ bán chạy"]
+    },
+    {
+      "id": "occasions_gift",
+      "title": "Chọn đồng hồ làm quà tặng & theo phong cách",
+      "keywords": ["qua tang", "tang sep", "tang chong", "tang ban trai", "cong so", "mac vest", "di tiec", "phong cach", "di lam", "suu tam"],
+      "answer": "Gợi ý nhanh theo mục đích sử dụng:\n• Công sở / Mặc Vest: Ưu tiên Dress Watch mặt 38–40mm mỏng nhẹ như Tissot Le Locle Powermatic 80, Citizen Eco-Drive Stiletto hoặc Longines Moonphase.\n• Quà tặng sếp / đối tác: Orient Star Skeleton hoặc Frederique Constant Heart Beat (có gói quà cao cấp + thiệp viết tay miễn phí).\n• Thể thao / Du lịch / Đi bơi: Seiko Prospex Diver 200M hoặc Casio G-Shock CasiOak GA-2100.\nBạn cho mình biết ngân sách dự kiến để mình lọc ngay 3 mẫu đẹp nhất nhé!",
+      "suggestions": ["Tìm đồng hồ theo nhu cầu", "Đồng hồ dưới 15 triệu", "Đồng hồ công sở mặc vest"]
+    }
+  ]
+}

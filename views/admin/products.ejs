@@ -1,0 +1,157 @@
+<%- include('partials/shell-start', { pageTitle: 'Quản Lý Mặt Hàng & Kho | CHRONO Admin', headerTitle: 'Quản Lý Mặt Hàng & Tồn Kho Đồng Hồ' }) %>
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+  <div class="filter-pills" style="margin-bottom:0;">
+    <a href="<%= adminBase %>/products?stock=all" class="filter-pill <%= stockFilter === 'all' ? 'active' : '' %>">Tất cả (<%= totalAll %>)</a>
+    <a href="<%= adminBase %>/products?stock=ok" class="filter-pill <%= stockFilter === 'ok' ? 'active' : '' %>">Sẵn kho (&gt;5)</a>
+    <a href="<%= adminBase %>/products?stock=low" class="filter-pill <%= stockFilter === 'low' ? 'active' : '' %>">Sắp hết (<%= lowCount %>)</a>
+    <a href="<%= adminBase %>/products?stock=out" class="filter-pill <%= stockFilter === 'out' ? 'active' : '' %>">Hết hàng (<%= outCount %>)</a>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="<%= adminBase %>/api/export/products.csv" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Xuất Kho CSV</a>
+    <% if (hasPermission('products:write')) { %>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openAdminProductModal()">
+        <i class="fa-solid fa-plus"></i> Thêm Đồng Hồ Mới
+      </button>
+    <% } %>
+  </div>
+</div>
+
+<section class="panel-card">
+  <div class="panel-head">
+    <form method="GET" action="<%= adminBase %>/products" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="hidden" name="stock" value="<%= stockFilter %>">
+      <input type="text" name="q" value="<%= search %>" class="ad-input" placeholder="Tìm tên đồng hồ, SKU, thương hiệu, bộ máy..." style="min-width:280px;">
+      <button type="submit" class="btn btn-primary btn-sm">Tìm kiếm</button>
+      <% if (search) { %>
+        <a href="<%= adminBase %>/products?stock=<%= stockFilter %>" class="btn btn-outline btn-sm">Xóa lọc</a>
+      <% } %>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Đồng Hồ / SKU</th>
+          <th>Thương Hiệu &amp; Thông Số</th>
+          <th>Giá Bán / Niêm Yết</th>
+          <th>Tồn Kho (Chỉnh Nhanh)</th>
+          <th>Đã Bán</th>
+          <th>Thao Tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(p => { %>
+          <tr>
+            <td>
+              <div style="display:flex; align-items:center; gap:11px;">
+                <img src="<%= p.image %>" alt="<%= p.name %>" class="table-thumb" onerror="this.src='/images/watch-placeholder.svg'">
+                <div>
+                  <strong><%= p.name %></strong>
+                  <div class="mono text-muted" style="font-size:0.74rem;"><%= p.sku %> • <%= p.badge || 'Standard' %></div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <strong><%= p.brand %></strong> <span class="text-muted">• <%= p.category %></span>
+              <div class="text-muted mono" style="font-size:0.74rem;"><%= p.specs?.caseSize %> • <%= p.specs?.movement %></div>
+            </td>
+            <td>
+              <strong style="color:#133a2e;"><%= p.price.toLocaleString('vi-VN') %> ₫</strong>
+              <% if (p.originalPrice > p.price) { %>
+                <div class="text-muted" style="font-size:0.74rem; text-decoration:line-through;"><%= p.originalPrice.toLocaleString('vi-VN') %> ₫</div>
+              <% } %>
+            </td>
+            <td>
+              <% if (hasPermission('products:write')) { %>
+                <div class="stock-stepper">
+                  <button type="button" onclick="adjustStock(<%= p.id %>, -1)" title="Giảm 1">-</button>
+                  <span class="badge <%= p.stock <= 0 ? 'badge-out' : p.stock <= 5 ? 'badge-warning' : 'badge-ok' %>" id="stock-val-<%= p.id %>"><%= p.stock %></span>
+                  <button type="button" onclick="adjustStock(<%= p.id %>, 1)" title="Tăng 1">+</button>
+                </div>
+              <% } else { %>
+                <span class="badge <%= p.stock <= 0 ? 'badge-out' : p.stock <= 5 ? 'badge-warning' : 'badge-ok' %>"><%= p.stock %> chiếc</span>
+              <% } %>
+            </td>
+            <td class="mono"><%= p.sold || 0 %></td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <a href="<%= storefrontUrl %>/product/<%= p.id %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm" title="Xem trên Storefront">
+                  <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+                <% if (hasPermission('products:write')) { %>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openAdminProductModal(window.__ADMIN_PRODS__[<%= p.id %>])">Sửa</button>
+                  <button type="button" class="btn btn-danger btn-sm" onclick="deleteAdminProduct(<%= p.id %>, '<%= p.name.replace(/'/g, "\\'") %>')">Xóa</button>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Add / Edit Watch Modal -->
+<div id="admin-product-modal" class="ad-modal" role="dialog" aria-modal="true">
+  <div class="ad-modal-head">
+    <h2 id="prod-modal-title">Thêm Mẫu Đồng Hồ Mới</h2>
+    <button type="button" class="ad-close-btn" onclick="closeAdminModals()">&times;</button>
+  </div>
+  <form id="admin-product-form" onsubmit="saveAdminProduct(event)">
+    <input type="hidden" id="prod-id">
+    <div class="form-grid-2">
+      <div class="field"><label>Tên đồng hồ *</label><input type="text" id="prod-name" class="ad-input" required></div>
+      <div class="field"><label>Mã SKU</label><input type="text" id="prod-sku" class="ad-input" placeholder="CL-SK-001"></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="field"><label>Thương hiệu *</label><input type="text" id="prod-brand" class="ad-input" required></div>
+      <div class="field">
+        <label>Phân loại</label>
+        <select id="prod-category" class="ad-select">
+          <option value="Cơ Tự Động">Cơ Tự Động</option>
+          <option value="Dress Watch">Dress Watch</option>
+          <option value="Thể Thao">Thể Thao</option>
+          <option value="Lên Cót Tay">Lên Cót Tay</option>
+          <option value="Năng Lượng Ánh Sáng">Năng Lượng Ánh Sáng</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="field"><label>Giá bán (VNĐ) *</label><input type="number" id="prod-price" class="ad-input" required min="100000" step="10000"></div>
+      <div class="field"><label>Giá niêm yết (VNĐ)</label><input type="number" id="prod-original" class="ad-input" min="100000" step="10000"></div>
+    </div>
+    <div class="form-grid-2">
+      <div class="field"><label>Tồn kho *</label><input type="number" id="prod-stock" class="ad-input" required min="0" value="5"></div>
+      <div class="field"><label>Nhãn nổi bật</label><input type="text" id="prod-badge" class="ad-input" placeholder="Swiss Made, Limited..."></div>
+    </div>
+    <div class="field"><label>URL Ảnh sản phẩm</label><input type="text" id="prod-image" class="ad-input" placeholder="https://... hoặc /images/watch-placeholder.svg"></div>
+    <div class="field"><label>Mô tả sản phẩm</label><textarea id="prod-desc" class="ad-input" rows="2"></textarea></div>
+
+    <div style="font-weight:700; font-size:0.82rem; margin:12px 0 8px; color:#133a2e;">Thông số kỹ thuật (8 tiêu chí)</div>
+    <div class="form-grid-2">
+      <div class="field"><label>Bộ máy</label><input type="text" id="prod-movement" class="ad-input"></div>
+      <div class="field"><label>Đường kính mặt</label><input type="text" id="prod-casesize" class="ad-input"></div>
+      <div class="field"><label>Độ dày vỏ</label><input type="text" id="prod-thickness" class="ad-input"></div>
+      <div class="field"><label>Mặt kính</label><input type="text" id="prod-glass" class="ad-input"></div>
+      <div class="field"><label>Kháng nước</label><input type="text" id="prod-water" class="ad-input"></div>
+      <div class="field"><label>Dây đeo</label><input type="text" id="prod-strap" class="ad-input"></div>
+      <div class="field"><label>Trữ cót</label><input type="text" id="prod-power" class="ad-input"></div>
+      <div class="field"><label>Xuất xứ</label><input type="text" id="prod-origin" class="ad-input"></div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+      <button type="button" class="btn btn-outline" onclick="closeAdminModals()">Hủy</button>
+      <button type="submit" class="btn btn-primary">Lưu Mặt Hàng</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  window.__ADMIN_PRODS__ = <%- JSON.stringify(
+    products.reduce((acc, p) => { acc[p.id] = p; return acc; }, {})
+  ).replace(/</g, '\\u003c') %>;
+</script>
+
+<%- include('partials/shell-end') %>

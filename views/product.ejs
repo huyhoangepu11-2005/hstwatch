@@ -1,0 +1,435 @@
+<%- include('partials/head', { pageTitle: product.name + ' | CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: 'home' }) %>
+
+<div class="container">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="/">Trang chủ</a>
+    <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;"></i>
+    <a href="/?brand=<%= encodeURIComponent(product.brand) %>#catalog"><%= product.brand %></a>
+    <i class="fa-solid fa-chevron-right" style="font-size:0.7rem;"></i>
+    <span class="text-accent"><%= product.name %></span>
+  </nav>
+
+  <!-- Product Detail Split Layout -->
+  <main class="product-detail-layout">
+    <!-- Left Gallery -->
+    <div class="detail-gallery">
+      <div class="image-preview" onclick="openImageLightbox()">
+        <img id="main-product-image" src="<%= product.image %>" alt="<%= product.name %>" onerror="handleImgError(this)">
+        <span class="zoom-hint"><i class="fa-solid fa-magnifying-glass-plus"></i> Nhấn để phóng to</span>
+      </div>
+
+      <% const gallery = (product.gallery && product.gallery.length) ? product.gallery : [product.image]; %>
+      <div class="gallery-thumbs">
+        <% gallery.forEach((imgUrl, idx) => { %>
+          <button type="button" class="thumb-btn <%= idx === 0 ? 'active' : '' %>" data-img="<%= imgUrl %>" onclick="selectGalleryImage(this)">
+            <img src="<%= imgUrl %>" alt="Góc nhìn <%= idx + 1 %>" onerror="handleImgError(this)">
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Right Details & Buy Panel -->
+    <div class="detail-content">
+      <div class="detail-badges">
+        <span class="brand-tag"><%= product.brand %></span>
+        <% if (product.category) { %>
+          <span class="sku-tag"><%= product.category %></span>
+        <% } %>
+        <% if (product.sku) { %>
+          <span class="sku-tag">SKU: <%= product.sku %></span>
+        <% } %>
+        <% if (product.stock > 0) { %>
+          <span class="stock-pill stock-ok">Còn <%= product.stock %> chiếc sẵn sàng giao</span>
+        <% } else { %>
+          <span class="stock-pill stock-out">Tạm hết hàng</span>
+        <% } %>
+      </div>
+
+      <h1 class="product-name"><%= product.name %></h1>
+
+      <div class="rating-row">
+        <div class="stars">
+          <% const rounded = Math.round(product.rating); %>
+          <% for (let i = 1; i <= 5; i++) { %>
+            <i class="<%= i <= rounded ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+          <% } %>
+        </div>
+        <span><strong><%= product.rating %></strong> / 5.0</span>
+        <span>•</span>
+        <a href="#reviews" style="text-decoration:underline;"><%= product.reviewsCount %> đánh giá xác thực</a>
+        <span>•</span>
+        <span>Đã bán <%= product.sold || 0 %></span>
+      </div>
+
+      <%
+        const savings = Math.max(0, (product.originalPrice || product.price) - product.price);
+        const discountPct = product.originalPrice > product.price
+          ? Math.round((savings / product.originalPrice) * 100)
+          : 0;
+      %>
+      <div class="price-box">
+        <span class="price-current"><%= product.price.toLocaleString('vi-VN') %> ₫</span>
+        <% if (savings > 0) { %>
+          <span class="price-old"><%= product.originalPrice.toLocaleString('vi-VN') %> ₫</span>
+          <span class="price-discount">Tiết kiệm <%= savings.toLocaleString('vi-VN') %> ₫ (-<%= discountPct %>%)</span>
+        <% } %>
+      </div>
+
+      <p class="description-text"><%= product.description %></p>
+
+      <% if (product.highlights && product.highlights.length) { %>
+        <ul class="highlights-list">
+          <% product.highlights.forEach(item => { %>
+            <li><i class="fa-solid fa-circle-check"></i> <span><%= item %></span></li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <!-- Technical Specs Grid -->
+      <div class="specs-card">
+        <h3><i class="fa-solid fa-sliders text-accent"></i> Thông Số Bộ Máy & Chế Tác</h3>
+        <div class="specs-grid-table">
+          <div class="spec-cell">
+            <span class="label">Bộ máy (Movement)</span>
+            <span class="value"><%= product.specs.movement %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Đường kính mặt</span>
+            <span class="value"><%= product.specs.caseSize %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Độ dày vỏ</span>
+            <span class="value"><%= product.specs.thickness %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Mặt kính</span>
+            <span class="value"><%= product.specs.glass %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Kháng nước</span>
+            <span class="value"><%= product.specs.waterResist %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Chất liệu dây</span>
+            <span class="value"><%= product.specs.strap || 'Tiêu chuẩn hãng' %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Thời gian trữ cót</span>
+            <span class="value"><%= product.specs.powerReserve || 'Đang cập nhật' %></span>
+          </div>
+          <div class="spec-cell">
+            <span class="label">Xuất xứ</span>
+            <span class="value"><%= product.specs.origin || 'Chính hãng' %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quantity & Action Buttons -->
+      <div class="detail-qty-row">
+        <span class="text-muted" style="font-size:0.9rem; font-weight:600;">Số lượng:</span>
+        <div class="qty-stepper">
+          <button type="button" onclick="changeDetailQty(-1)">-</button>
+          <span id="detail-qty">1</span>
+          <button type="button" onclick="changeDetailQty(1)">+</button>
+        </div>
+        <span class="text-muted" style="font-size:0.82rem;">Nhập mã <strong class="text-accent mono">CHRONO10</strong> để giảm 10% khi thanh toán</span>
+      </div>
+
+      <div class="action-group">
+        <button type="button" class="btn-buy-now" <%= product.stock <= 0 ? 'disabled' : '' %> onclick="buyNowDetail()">
+          <i class="fa-solid fa-bolt"></i> Mua Ngay Bây Giờ
+        </button>
+        <button type="button" class="btn-add-cart-outline" <%= product.stock <= 0 ? 'disabled' : '' %> onclick="addDetailToCart()">
+          <i class="fa-solid fa-cart-plus"></i> Thêm Vào Giỏ
+        </button>
+      </div>
+
+      <div class="secondary-actions-row">
+        <button type="button" class="btn-ghost-sm" data-wishlist-id="<%= product.id %>" onclick="toggleWishlist(window.__CURRENT_PRODUCT__)">
+          <i class="fa-regular fa-heart"></i> Lưu yêu thích
+        </button>
+        <button type="button" class="btn-ghost-sm" data-compare-id="<%= product.id %>" onclick="toggleCompare(window.__CURRENT_PRODUCT__)">
+          <i class="fa-solid fa-scale-balanced"></i> So sánh thông số
+        </button>
+        <button type="button" class="btn-ghost-sm" onclick="openConsultModal(window.__CURRENT_PRODUCT__.name)">
+          <i class="fa-regular fa-calendar-check"></i> Đặt lịch lên tay mẫu này
+        </button>
+      </div>
+
+      <!-- Interactive 0% Installment Calculator (Client-side Scripting) -->
+      <div class="installment-calc-card" id="installment-calc">
+        <div class="installment-head">
+          <div>
+            <h3><i class="fa-regular fa-credit-card text-accent"></i> Dự Toán Trả Góp 0% Lãi Suất</h3>
+            <p class="text-muted" style="font-size:0.8rem;">Tính toán tự động tức thời theo mức trả trước và kỳ hạn thẻ tín dụng</p>
+          </div>
+          <span class="installment-zero-pill">Lãi suất 0%</span>
+        </div>
+
+        <div class="installment-controls">
+          <div>
+            <label class="inst-label">Trả trước</label>
+            <div class="inst-pill-group" id="inst-down-group">
+              <button type="button" class="inst-pill active" data-down="0" onclick="setInstallmentDown(0)">0%</button>
+              <button type="button" class="inst-pill" data-down="20" onclick="setInstallmentDown(20)">20%</button>
+              <button type="button" class="inst-pill" data-down="30" onclick="setInstallmentDown(30)">30%</button>
+              <button type="button" class="inst-pill" data-down="50" onclick="setInstallmentDown(50)">50%</button>
+            </div>
+          </div>
+          <div>
+            <label class="inst-label">Kỳ hạn góp</label>
+            <div class="inst-pill-group" id="inst-months-group">
+              <button type="button" class="inst-pill" data-months="3" onclick="setInstallmentMonths(3)">3 tháng</button>
+              <button type="button" class="inst-pill active" data-months="6" onclick="setInstallmentMonths(6)">6 tháng</button>
+              <button type="button" class="inst-pill" data-months="9" onclick="setInstallmentMonths(9)">9 tháng</button>
+              <button type="button" class="inst-pill" data-months="12" onclick="setInstallmentMonths(12)">12 tháng</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="installment-results">
+          <div class="inst-stat">
+            <span>Trả trước ngay</span>
+            <strong id="inst-down-amount">0 ₫</strong>
+          </div>
+          <div class="inst-stat inst-stat-highlight">
+            <span>Góp mỗi tháng</span>
+            <strong id="inst-monthly-amount" class="text-accent">0 ₫</strong>
+          </div>
+          <div class="inst-stat">
+            <span>Tổng thanh toán</span>
+            <strong id="inst-total-amount">0 ₫</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Customer Reviews Section -->
+  <section class="reviews-section" id="reviews">
+    <div class="section-header-row" style="margin-bottom: 10px;">
+      <div>
+        <h2 class="section-heading" style="font-size:1.45rem;">Đánh Giá Từ Chủ Nhân</h2>
+        <p class="section-sub">Điểm trung bình <strong class="text-accent"><%= product.rating %>/5.0</strong> dựa trên <%= product.reviewsCount %> đánh giá</p>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-list" id="review-list">
+        <% if (!product.reviews || product.reviews.length === 0) { %>
+          <div class="review-card text-muted">Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ cảm nhận!</div>
+        <% } else { %>
+          <% product.reviews.forEach(rev => { %>
+            <div class="review-card">
+              <div class="review-card-top">
+                <div class="review-author">
+                  <span><%= rev.author %></span>
+                  <% if (rev.verified) { %>
+                    <span class="verified-tag"><i class="fa-solid fa-check"></i> Đã mua hàng</span>
+                  <% } %>
+                </div>
+                <span class="review-date"><%= rev.date %></span>
+              </div>
+              <div class="stars" style="font-size:0.82rem; margin-bottom:6px;">
+                <% for (let i = 1; i <= 5; i++) { %>
+                  <i class="<%= i <= Math.round(rev.rating) ? 'fa-solid' : 'fa-regular' %> fa-star"></i>
+                <% } %>
+              </div>
+              <p style="font-size:0.92rem; color:var(--text-2);"><%= rev.comment %></p>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+
+      <div class="review-form-card">
+        <h3 style="margin-bottom:14px; font-size:1.05rem;">Viết đánh giá của bạn</h3>
+        <form onsubmit="submitProductReview(event)">
+          <label style="display:block; font-size:0.82rem; color:var(--text-2); margin-bottom:6px;">Mức độ hài lòng</label>
+          <div class="star-picker" id="star-picker">
+            <% for (let s = 1; s <= 5; s++) { %>
+              <button type="button" class="star-pick-btn active" data-star="<%= s %>" onclick="setReviewStars(<%= s %>)">
+                <i class="fa-solid fa-star"></i>
+              </button>
+            <% } %>
+          </div>
+          <div class="input-field">
+            <label>Họ tên của bạn *</label>
+            <input type="text" id="rev-author" required placeholder="VD: Nguyễn Văn Minh">
+          </div>
+          <div class="input-field">
+            <label>Nhận xét chi tiết *</label>
+            <textarea id="rev-comment" rows="3" required placeholder="Cảm nhận về độ hoàn thiện, cảm giác đeo và dịch vụ..."></textarea>
+          </div>
+          <button type="submit" class="submit-order-btn">Gửi Đánh Giá</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Related Products -->
+  <% if (relatedProducts && relatedProducts.length) { %>
+  <section class="related-section">
+    <div class="section-header-row">
+      <div>
+        <h2 class="section-heading" style="font-size:1.45rem;">Có Thể Bạn Cũng Yêu Thích</h2>
+        <p class="section-sub">Những cỗ máy cùng thương hiệu hoặc phong cách chế tác tương đồng</p>
+      </div>
+    </div>
+    <div class="grid-cards">
+      <% relatedProducts.forEach(rp => { %>
+        <article class="card">
+          <div class="card-media">
+            <a href="/product/<%= rp.id %>" class="card-img-link">
+              <img src="<%= rp.image %>" alt="<%= rp.name %>" loading="lazy" onerror="handleImgError(this)">
+            </a>
+            <div class="card-badges-left">
+              <span class="badge-brand"><%= rp.brand %></span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-top-meta">
+              <div class="card-rating">
+                <i class="fa-solid fa-star"></i> <strong><%= rp.rating %></strong>
+                <span>(<%= rp.reviewsCount %>)</span>
+              </div>
+            </div>
+            <h3 class="card-title"><a href="/product/<%= rp.id %>"><%= rp.name %></a></h3>
+            <div class="price-row">
+              <span class="price-current"><%= rp.price.toLocaleString('vi-VN') %> ₫</span>
+            </div>
+            <div class="card-footer-btns">
+              <a href="/product/<%= rp.id %>" class="btn-detail">Xem chi tiết</a>
+              <button type="button" class="btn-add-cart" onclick="addToCart(window.__RELATED_MAP__[<%= rp.id %>])">
+                <i class="fa-solid fa-cart-plus"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+</div>
+
+<!-- Lightbox Image Zoom Modal -->
+<div id="lightbox-modal" class="modal modal-lg" role="dialog" aria-modal="true" style="padding:12px; background:#05070a;">
+  <button class="modal-close-float" onclick="closeAllModals()" aria-label="Đóng">&times;</button>
+  <img id="lightbox-img" src="<%= product.image %>" alt="<%= product.name %>" style="width:100%; max-height:80vh; object-fit:contain; border-radius:12px;">
+</div>
+
+<script>
+  window.__CURRENT_PRODUCT__ = <%- JSON.stringify(product).replace(/</g, '\\u003c') %>;
+  window.__RELATED_MAP__ = <%- JSON.stringify(
+    (relatedProducts || []).reduce((acc, p) => { acc[p.id] = p; return acc; }, {})
+  ).replace(/</g, '\\u003c') %>;
+
+  let detailQty = 1;
+  let reviewRating = 5;
+  let instDownPct = 0;
+  let instMonths = 6;
+
+  function renderInstallmentCalc() {
+    const unitPrice = Number(window.__CURRENT_PRODUCT__?.price || 0);
+    const total = unitPrice * detailQty;
+    const downAmount = Math.round((total * instDownPct) / 100);
+    const remaining = Math.max(0, total - downAmount);
+    const monthly = Math.round(remaining / instMonths);
+
+    const downEl = document.getElementById('inst-down-amount');
+    const monthEl = document.getElementById('inst-monthly-amount');
+    const totalEl = document.getElementById('inst-total-amount');
+    if (downEl) downEl.innerText = downAmount.toLocaleString('vi-VN') + ' ₫';
+    if (monthEl) monthEl.innerText = monthly.toLocaleString('vi-VN') + ' ₫ / tháng';
+    if (totalEl) totalEl.innerText = total.toLocaleString('vi-VN') + ' ₫';
+  }
+
+  function setInstallmentDown(pct) {
+    instDownPct = pct;
+    document.querySelectorAll('#inst-down-group .inst-pill').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.down) === pct);
+    });
+    renderInstallmentCalc();
+  }
+
+  function setInstallmentMonths(months) {
+    instMonths = months;
+    document.querySelectorAll('#inst-months-group .inst-pill').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.months) === months);
+    });
+    renderInstallmentCalc();
+  }
+
+  function changeDetailQty(delta) {
+    const max = window.__CURRENT_PRODUCT__.stock || 1;
+    detailQty = Math.max(1, Math.min(max, detailQty + delta));
+    const el = document.getElementById('detail-qty');
+    if (el) el.innerText = detailQty;
+    renderInstallmentCalc();
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    renderInstallmentCalc();
+    if (typeof window.trackRecentlyViewed === 'function') {
+      window.trackRecentlyViewed(window.__CURRENT_PRODUCT__);
+    }
+  });
+
+  function addDetailToCart() {
+    addToCart(window.__CURRENT_PRODUCT__, detailQty, true);
+  }
+
+  function buyNowDetail() {
+    addToCart(window.__CURRENT_PRODUCT__, detailQty, false);
+    openCheckoutModal();
+  }
+
+  function selectGalleryImage(btn) {
+    const url = btn?.dataset?.img;
+    if (!url) return;
+    document.getElementById('main-product-image').src = url;
+    document.getElementById('lightbox-img').src = url;
+    document.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function openImageLightbox() {
+    closeAllModals();
+    document.getElementById('lightbox-img').src = document.getElementById('main-product-image').src;
+    document.getElementById('lightbox-modal')?.classList.add('active');
+    document.getElementById('backdrop')?.classList.add('active');
+  }
+
+  function setReviewStars(val) {
+    reviewRating = val;
+    document.querySelectorAll('.star-pick-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.star) <= val);
+    });
+  }
+
+  async function submitProductReview(e) {
+    e.preventDefault();
+    const author = document.getElementById('rev-author').value.trim();
+    const comment = document.getElementById('rev-comment').value.trim();
+    try {
+      const res = await fetch(`/api/products/${window.__CURRENT_PRODUCT__.id}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author, rating: reviewRating, comment })
+      });
+      const data = await res.json();
+      if (data.success) {
+        showToast('Cảm ơn bạn đã gửi đánh giá!', 'success');
+        setTimeout(() => window.location.reload(), 650);
+      } else {
+        showToast(data.message || 'Không thể gửi đánh giá', 'error');
+      }
+    } catch {
+      showToast('Lỗi kết nối máy chủ.', 'error');
+    }
+  }
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

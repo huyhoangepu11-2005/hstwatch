@@ -1,0 +1,25 @@
+<%- include('partials/head', { pageTitle: (typeof errorCode !== 'undefined' ? errorCode : '404') + ' | CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: '' }) %>
+
+<main class="error-404">
+  <div style="max-width: 520px;">
+    <div class="error-404-code"><%= typeof errorCode !== 'undefined' ? errorCode : '404' %></div>
+    <h1 style="font-family:var(--font-serif); font-size:2rem; margin: 12px 0;">
+      <%= typeof errorTitle !== 'undefined' ? errorTitle : 'Không Tìm Thấy Tuyệt Tác Này' %>
+    </h1>
+    <p class="text-muted" style="margin-bottom: 28px;">
+      <%= typeof message !== 'undefined' ? message : 'Trang bạn yêu cầu không tồn tại hoặc đã bị gỡ khỏi danh mục.' %>
+    </p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="/" class="btn-gold">
+        <i class="fa-solid fa-house"></i> Về Trang Chủ
+      </a>
+      <a href="/orders" class="btn-outline-gold">
+        <i class="fa-solid fa-truck-fast"></i> Tra Cứu Đơn Hàng
+      </a>
+    </div>
+  </div>
+</main>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

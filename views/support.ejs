@@ -1,0 +1,207 @@
+<%- include('partials/head', { pageTitle: 'Trung Tâm Hỗ Trợ & Liên Hệ | CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: 'support' }) %>
+
+<main class="container support-page">
+  <div class="support-hero">
+    <span class="eyebrow-pill" style="margin-bottom:10px;"><i class="fa-solid fa-headset"></i> Dịch Vụ Chăm Sóc Khách Hàng 24/7</span>
+    <h1 class="section-heading">Trung Tâm Hỗ Trợ &amp; Liên Hệ</h1>
+    <p class="section-sub">Đội ngũ chuyên gia kỹ thuật và tư vấn viên CHRONO LUXE luôn sẵn sàng hỗ trợ bảo hành, kiểm định, vận đơn và chọn mẫu đồng hồ phù hợp.</p>
+  </div>
+
+  <!-- 3 Direct Contact Channels -->
+  <section class="support-channels-grid">
+    <div class="support-channel-card">
+      <div class="support-ch-icon"><i class="fa-solid fa-phone-volume"></i></div>
+      <h3>Hotline VIP</h3>
+      <div class="support-ch-highlight mono">1900 6868</div>
+      <p class="text-muted">Phục vụ từ 08:30 – 21:30 hàng ngày (kể cả Thứ 7, Chủ nhật)</p>
+    </div>
+
+    <div class="support-channel-card">
+      <div class="support-ch-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+      <h3>Email Chăm Sóc &amp; Bảo Hành</h3>
+      <div class="support-ch-highlight">concierge@chronoluxe.vn</div>
+      <p class="text-muted">Phản hồi phiếu hỗ trợ, xuất hóa đơn VAT và tra soát bảo hành trong 2 giờ</p>
+    </div>
+
+    <div class="support-channel-card">
+      <div class="support-ch-icon"><i class="fa-solid fa-location-dot"></i></div>
+      <h3>Hệ Thống Boutique</h3>
+      <div class="support-ch-highlight" style="font-size:0.95rem;">Hà Nội &amp; TP. Hồ Chí Minh</div>
+      <p class="text-muted">88 Lý Thường Kiệt, Hoàn Kiếm, HN<br>68 Nguyễn Huệ, Quận 1, TP. HCM</p>
+    </div>
+  </section>
+
+  <!-- Ticket Form + Interactive FAQ -->
+  <section class="support-main-grid">
+    <!-- Left: Support Ticket Form -->
+    <div class="support-form-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+        <div>
+          <h2 style="font-size:1.3rem;">Gửi Phiếu Yêu Cầu Hỗ Trợ</h2>
+          <p class="text-muted" style="font-size:0.84rem;">Cấp mã phiếu <span class="mono text-accent">SUP-xxxxxx</span> tức thì để theo dõi xử lý</p>
+        </div>
+        <button type="button" class="btn-outline-gold" style="padding:7px 13px; font-size:0.82rem;" onclick="toggleChatbot(true)">
+          <i class="fa-solid fa-robot"></i> Hỏi Chatbot nhanh
+        </button>
+      </div>
+
+      <div id="support-ticket-result" class="auth-alert auth-alert-success" style="display:none;"></div>
+
+      <form id="support-ticket-form" onsubmit="handleSupportSubmit(event)">
+        <div class="form-row-2">
+          <div class="input-field">
+            <label for="sup-name">Họ và tên *</label>
+            <input type="text" id="sup-name" required value="<%= currentUser ? currentUser.fullName : '' %>" placeholder="Nguyễn Văn A">
+          </div>
+          <div class="input-field">
+            <label for="sup-phone">Số điện thoại *</label>
+            <input type="tel" id="sup-phone" required placeholder="09xxxxxxxx" pattern="[0-9+\s.-]{9,15}">
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="input-field">
+            <label for="sup-email">Email liên hệ</label>
+            <input type="email" id="sup-email" value="<%= currentUser ? currentUser.email : '' %>" placeholder="email@domain.com">
+          </div>
+          <div class="input-field">
+            <label for="sup-topic">Chủ đề hỗ trợ *</label>
+            <select id="sup-topic">
+              <option value="Hỗ trợ đơn hàng & Giao nhận">Hỗ trợ đơn hàng &amp; Giao nhận</option>
+              <option value="Bảo hành & Lau dầu">Bảo hành &amp; Lau dầu định kỳ</option>
+              <option value="Tư vấn chọn mẫu & Size cổ tay">Tư vấn chọn mẫu &amp; Size cổ tay</option>
+              <option value="Hóa đơn VAT & Thanh toán">Hóa đơn VAT &amp; Thanh toán</option>
+              <option value="Khiếu nại & Góp ý dịch vụ">Khiếu nại &amp; Góp ý dịch vụ</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-field">
+          <label for="sup-order">Mã đơn hàng liên quan (nếu có)</label>
+          <input type="text" id="sup-order" placeholder="VD: ORD-842190">
+        </div>
+
+        <div class="input-field">
+          <label for="sup-message">Nội dung chi tiết *</label>
+          <textarea id="sup-message" rows="4" required placeholder="Mô tả vấn đề bạn cần hỗ trợ, thời gian thuận tiện để chuyên gia liên hệ..."></textarea>
+        </div>
+
+        <button type="submit" id="support-submit-btn" class="submit-order-btn">
+          <i class="fa-solid fa-paper-plane"></i> Gửi Yêu Cầu Hỗ Trợ
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: FAQ Accordion -->
+    <div class="support-faq-card">
+      <h2 style="font-size:1.3rem; margin-bottom:6px;">Câu Hỏi Thường Gặp (FAQ)</h2>
+      <p class="text-muted" style="font-size:0.84rem; margin-bottom:18px;">Giải đáp nhanh các thắc mắc phổ biến nhất</p>
+
+      <div class="faq-list">
+        <div class="faq-item active">
+          <button type="button" class="faq-q" onclick="toggleFaq(this)">
+            <span>Làm sao xác thực đồng hồ tại CHRONO LUXE là chính hãng 100%?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-a">
+            Mỗi sản phẩm đều kèm đầy đủ hộp, sổ hướng dẫn, thẻ bảo hành quốc tế có số seri trùng nắp đáy và biên bản thẩm định 12 bước chuẩn Thụy Sĩ. Chúng tôi cam kết hoàn tiền và đền gấp 10 lần giá trị nếu phát hiện hàng giả.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="toggleFaq(this)">
+            <span>Chính sách bảo hành 5 năm và lau dầu miễn phí áp dụng thế nào?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-a">
+            Tất cả đồng hồ được hưởng 2 năm bảo hành quốc tế chính hãng cộng thêm 3 năm bảo hành bộ máy tại trung tâm kỹ thuật CHRONO LUXE, kèm 1 lần lau dầu vệ sinh siêu âm miễn phí trong năm đầu tiên.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="toggleFaq(this)">
+            <span>Tôi có được đồng kiểm ngoại quan trước khi thanh toán COD không?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-a">
+            Hoàn toàn được. Với mọi đơn COD hoặc chuyển khoản VietQR, bạn đều có quyền mở hộp kiểm tra ngoại quan, số seri, thẻ bảo hành nguyên vẹn trước khi ký nhận.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="toggleFaq(this)">
+            <span>Thủ tục mua trả góp 0% lãi suất cần những gì?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-a">
+            Chỉ cần thẻ tín dụng của các ngân hàng đối tác (Techcombank, Vietcombank, VPBank, Sacombank, HSBC...), kỳ hạn linh hoạt 3 – 12 tháng, duyệt hồ sơ tự động ngay trong bước thanh toán không cần chứng minh thu nhập.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-q" onclick="toggleFaq(this)">
+            <span>Đơn hàng có hỗ trợ xuất hóa đơn đỏ VAT cho doanh nghiệp không?</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="faq-a">
+            Có. Ngay trong hộp thoại Thanh toán, bạn chỉ cần tích chọn "Xuất hóa đơn VAT công ty" và điền Tên doanh nghiệp cùng Mã số thuế. Hóa đơn điện tử sẽ được gửi qua email ngay sau khi đơn hoàn tất.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    if (!item) return;
+    item.classList.toggle('active');
+  }
+
+  async function handleSupportSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('support-submit-btn');
+    const resultBox = document.getElementById('support-ticket-result');
+    const payload = {
+      name: document.getElementById('sup-name').value.trim(),
+      phone: document.getElementById('sup-phone').value.trim(),
+      email: document.getElementById('sup-email').value.trim(),
+      topic: document.getElementById('sup-topic').value,
+      orderId: document.getElementById('sup-order').value.trim(),
+      message: document.getElementById('sup-message').value.trim()
+    };
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang gửi phiếu hỗ trợ...';
+
+    try {
+      const res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        showToast(data.message || 'Gửi yêu cầu thất bại!', 'error');
+        return;
+      }
+      if (resultBox) {
+        resultBox.style.display = 'flex';
+        resultBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span>Đã tiếp nhận phiếu hỗ trợ <strong class="mono">${escapeHtml(data.data.ticketId)}</strong>! Chuyên gia CHRONO LUXE sẽ liên hệ số <strong>${escapeHtml(data.data.phone)}</strong> trong 15 phút.</span>`;
+      }
+      showToast(`Đã tạo phiếu hỗ trợ ${data.data.ticketId}!`, 'success');
+      document.getElementById('sup-message').value = '';
+      document.getElementById('sup-order').value = '';
+    } catch {
+      showToast('Không thể kết nối tới máy chủ.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Gửi Yêu Cầu Hỗ Trợ';
+    }
+  }
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>

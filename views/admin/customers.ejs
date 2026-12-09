@@ -1,0 +1,173 @@
+<%- include('partials/shell-start', { pageTitle: 'Hỗ Trợ & Phân Quyền RBAC | CHRONO Admin', headerTitle: 'Chăm Sóc Khách Hàng & Phân Quyền Người Dùng (RBAC)' }) %>
+
+<% if (hasPermission('users:read')) { %>
+<!-- RBAC User Management & Periodic Access Review (Slide 2) -->
+<section class="panel-card">
+  <div class="panel-head">
+    <div>
+      <h2>Quản Lý Tài Khoản, Phân Quyền Least Privilege &amp; Đánh Giá Quyền Định Kỳ (Slide 2)</h2>
+      <p class="panel-sub">Phân tách rõ vai trò Super Admin, Biên tập viên, Kiểm toán viên và Khách hàng; rà soát thu hồi quyền không cần thiết</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr>
+          <th>Tài Khoản / Nguồn</th>
+          <th>Vai Trò RBAC</th>
+          <th>2FA / Hạn Mật Khẩu</th>
+          <th>Đánh Giá Quyền Gần Nhất</th>
+          <th>Trạng Thái &amp; Thao Tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td>
+              <strong><%= u.fullName %></strong>
+              <div class="mono text-muted" style="font-size:0.75rem;">
+                @<%= u.username %> • <%= u.email || 'Chưa có email' %>
+                <span class="badge badge-neutral" style="margin-left:4px;"><%= u.authProvider %></span>
+              </div>
+            </td>
+            <td>
+              <% if (hasPermission('users:write') && u.username !== 'admin') { %>
+                <select class="ad-select" onchange="changeUserRole(<%= u.id %>, this.value)">
+                  <% Object.entries(ROLE_LABELS).forEach(([k, label]) => { %>
+                    <option value="<%= k %>" <%= u.role === k ? 'selected' : '' %>><%= label %></option>
+                  <% }) %>
+                </select>
+              <% } else { %>
+                <span class="badge badge-confirmed"><%= u.roleLabel %></span>
+              <% } %>
+            </td>
+            <td>
+              <span class="badge <%= u.mfaEnabled ? 'badge-success' : 'badge-neutral' %>">
+                <%= u.mfaEnabled ? '2FA Bật' : 'Không 2FA' %>
+              </span>
+              <div class="text-muted mono" style="font-size:0.72rem; margin-top:3px;">
+                Còn <%= u.passwordExpiry.remainingDays %>/<%= u.passwordExpiry.maxAgeDays %> ngày đổi MK
+              </div>
+            </td>
+            <td class="mono text-muted" style="font-size:0.76rem;">
+              <%= new Date(u.lastReviewedAt).toLocaleDateString('vi-VN') %>
+            </td>
+            <td>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="badge <%= u.status === 'active' ? 'badge-success' : u.status === 'pending' ? 'badge-warning' : 'badge-danger' %>">
+                  <%= u.status === 'active' ? 'Hoạt động (active)' : u.status === 'pending' ? 'Chờ OTP (pending)' : 'Đã khóa (disabled)' %>
+                </span>
+                <% if (hasPermission('users:write')) { %>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="approveAccessReview(<%= u.id %>)">Duyệt quyền</button>
+                  <% if (u.username !== 'admin') { %>
+                    <button type="button" class="btn <%= u.status === 'disabled' ? 'btn-success' : 'btn-danger' %> btn-sm" onclick="toggleUserStatus(<%= u.id %>, <%= u.status === 'disabled' %>)">
+                      <%= u.status === 'disabled' ? 'Mở khóa' : 'Khóa' %>
+                    </button>
+                  <% } %>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+<% } %>
+
+<div class="grid-2-eq">
+  <!-- Support Tickets -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Phiếu Hỗ Trợ Khách Hàng (<%= supportTickets.length %>)</h2>
+        <p class="panel-sub">Tiếp nhận từ trang Hỗ trợ &amp; Bảo hành</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="ad-table">
+        <thead>
+          <tr><th>Mã / Khách</th><th>Chủ Đề &amp; Nội Dung</th><th>Trạng Thái</th></tr>
+        </thead>
+        <tbody>
+          <% if (supportTickets.length === 0) { %>
+            <tr><td colspan="3" class="text-muted" style="text-align:center;">Chưa có phiếu hỗ trợ.</td></tr>
+          <% } else { %>
+            <% supportTickets.forEach(tk => { %>
+              <tr>
+                <td>
+                  <strong class="mono"><%= tk.ticketId %></strong>
+                  <div><%= tk.name %></div>
+                  <div class="mono text-muted" style="font-size:0.74rem;"><%= tk.phone %></div>
+                </td>
+                <td>
+                  <strong><%= tk.topic %></strong>
+                  <div class="text-muted" style="font-size:0.79rem;"><%= tk.message %></div>
+                </td>
+                <td>
+                  <% if (hasPermission('support:write')) { %>
+                    <select class="ad-select" onchange="updateAdminTicket('<%= tk.ticketId %>', this.value)">
+                      <% Object.entries(TICKET_STATUS_LABELS).forEach(([k, label]) => { %>
+                        <option value="<%= k %>" <%= (tk.status || 'open') === k ? 'selected' : '' %>><%= label %></option>
+                      <% }) %>
+                    </select>
+                  <% } else { %>
+                    <span class="badge badge-info"><%= TICKET_STATUS_LABELS[tk.status] || tk.status %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- VIP Showroom Inquiries -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Lịch Hẹn Lên Tay Showroom (<%= inquiries.length %>)</h2>
+        <p class="panel-sub">Yêu cầu tư vấn riêng tại Boutique HN &amp; TP.HCM</p>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="ad-table">
+        <thead>
+          <tr><th>Khách Hàng</th><th>Mẫu Quan Tâm / Ngày</th><th>Trạng Thái</th></tr>
+        </thead>
+        <tbody>
+          <% if (inquiries.length === 0) { %>
+            <tr><td colspan="3" class="text-muted" style="text-align:center;">Chưa có lịch hẹn.</td></tr>
+          <% } else { %>
+            <% inquiries.forEach(inq => { %>
+              <tr>
+                <td>
+                  <strong><%= inq.name %></strong>
+                  <div class="mono text-muted" style="font-size:0.75rem;"><%= inq.phone %></div>
+                </td>
+                <td>
+                  <strong><%= inq.productName %></strong>
+                  <div class="text-muted" style="font-size:0.76rem;">Ngày hẹn: <%= inq.preferredDate || 'Linh hoạt' %></div>
+                </td>
+                <td>
+                  <% if (hasPermission('support:write')) { %>
+                    <select class="ad-select" onchange="updateAdminInquiry(<%= inq.id %>, this.value)">
+                      <% Object.entries(INQUIRY_STATUS_LABELS).forEach(([k, label]) => { %>
+                        <option value="<%= k %>" <%= (inq.status || 'new') === k ? 'selected' : '' %>><%= label %></option>
+                      <% }) %>
+                    </select>
+                  <% } else { %>
+                    <span class="badge badge-info"><%= INQUIRY_STATUS_LABELS[inq.status] || inq.status %></span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<%- include('partials/shell-end') %>

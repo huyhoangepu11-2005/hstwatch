@@ -1,0 +1,17 @@
+# Secrets & Environment Variables (TUYỆT ĐỐI KHÔNG PUSH LÊN GITHUB)
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# Runtime & Local Generated Artifacts
+certs/*.pem
+backups/
+data/store.json
+data/*.json
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

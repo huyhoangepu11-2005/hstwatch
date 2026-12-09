@@ -1,0 +1,443 @@
+<%- include('partials/shell-start', { pageTitle: 'Trung Tâm An Ninh Web (10 Slide) | CHRONO Admin', headerTitle: 'Trung Tâm An Ninh Web — Web Security Operations Center (SOC)' }) %>
+
+<!-- Top 10-Slide Automated Security Self-Assessment Scoreboard -->
+<section class="soc-score-banner">
+  <div style="display:flex; align-items:center; gap:18px;">
+    <div class="soc-grade-circle">
+      <strong id="soc-grade"><%= selfAudit.grade %></strong>
+      <span id="soc-score"><%= selfAudit.score %>/100</span>
+    </div>
+    <div>
+      <div class="mono" style="font-size:0.74rem; color:#9ca3af;">ĐÁNH GIÁ AN NINH TỰ ĐỘNG 10 TIÊU CHÍ (SLIDE 1 – SLIDE 10)</div>
+      <h2 style="color:#fff; font-size:1.25rem; margin:2px 0;">Đạt <span id="soc-passed"><%= selfAudit.passedCount %></span>/<%= selfAudit.totalChecks %> hạng mục bảo mật web chuẩn OWASP</h2>
+      <div style="font-size:0.8rem; color:#d1d5db;">
+        Mức cảnh báo SIEM: <strong class="mono" style="color:#4ade80;"><%= siemReport.threatLevel %></strong> &nbsp;•&nbsp;
+        WAF đã chặn: <strong class="mono"><%= wafStatus.stats.totalBlocked %></strong> tấn công &nbsp;•&nbsp;
+        DDoS đã giảm tốc: <strong class="mono"><%= ddosStatus.totalThrottled %></strong> yêu cầu
+      </div>
+    </div>
+  </div>
+  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-success btn-sm" onclick="runSecuritySelfAudit()">
+      <i class="fa-solid fa-stethoscope"></i> Kiểm Thử PenTest 10 Tiêu Chí
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="testWafSimulation('sqli')">
+      <i class="fa-solid fa-bug"></i> Thử SQLi
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="testWafSimulation('xss')">
+      <i class="fa-solid fa-code"></i> Thử XSS
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="testWafSimulation('lfi')">
+      <i class="fa-solid fa-folder-open"></i> Thử LFI
+    </button>
+    <button type="button" class="btn btn-outline btn-sm" onclick="testWafSimulation('cmd')">
+      <i class="fa-solid fa-terminal"></i> Thử Cmd Injection
+    </button>
+    <a href="<%= adminBase %>/api/security/audit-report.json" class="btn btn-outline btn-sm">
+      <i class="fa-solid fa-file-arrow-down"></i> Xuất Báo Cáo Audit (JSON)
+    </a>
+  </div>
+</section>
+
+<!-- 10-Slide Checklist Breakdown -->
+<section class="panel-card">
+  <div class="panel-head">
+    <div>
+      <h2>Bảng Đối Chiếu 10 Yêu Cầu Bảo Mật Web (Slide 1 – 10)</h2>
+      <p class="panel-sub">Cập nhật tự động theo trạng thái thực tế của WAF, TLS/HTTPS, MFA, Backup và Dependency Audit</p>
+    </div>
+  </div>
+  <div class="audit-checks-grid" id="soc-checks-grid">
+    <% selfAudit.checks.forEach(c => { %>
+      <div class="audit-check-item <%= c.passed ? 'pass' : 'fail' %>">
+        <i class="fa-solid <%= c.passed ? 'fa-circle-check text-success' : 'fa-circle-xmark text-danger' %>" style="margin-top:3px;"></i>
+        <div>
+          <div style="font-weight:700; font-size:0.86rem;"><span class="mono" style="color:#9a7538;"><%= c.slide %></span> — <%= c.title %></div>
+          <div class="text-muted" style="font-size:0.78rem;"><%= c.detail %></div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<!-- Row: WAF Control (Slide 3) + Anti-DDoS & HTTPS (Slides 5 & 10) -->
+<div class="grid-2-eq">
+  <!-- WAF Panel -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Tường Lửa Ứng Dụng Web — WAF (Slide 3)</h2>
+        <p class="panel-sub">Kiểm tra <%= wafStatus.stats.totalInspected %> yêu cầu • Đã chặn <%= wafStatus.stats.totalBlocked %> cuộc tấn công</p>
+      </div>
+      <% if (hasPermission('security:write')) { %>
+        <button type="button" class="btn <%= wafStatus.enabled ? 'btn-success' : 'btn-danger' %> btn-sm" onclick="toggleWafEngine(<%= !wafStatus.enabled %>)">
+          WAF: <%= wafStatus.enabled ? 'ĐANG BẬT' : 'ĐANG TẮT' %>
+        </button>
+      <% } %>
+    </div>
+
+    <% wafStatus.rules.forEach(r => { %>
+      <div class="waf-rule-row">
+        <div>
+          <strong><%= r.name %></strong>
+          <div class="mono text-muted" style="font-size:0.74rem;">Đã chặn: <%= r.blockedCount %> lượt</div>
+        </div>
+        <% if (hasPermission('security:write')) { %>
+          <button type="button" class="btn <%= r.enabled ? 'btn-outline' : 'btn-danger' %> btn-sm" onclick="toggleWafRule('<%= r.id %>', <%= !r.enabled %>)">
+            <%= r.enabled ? 'Đang bật' : 'Đã tắt' %>
+          </button>
+        <% } else { %>
+          <span class="badge <%= r.enabled ? 'badge-success' : 'badge-danger' %>"><%= r.enabled ? 'Bật' : 'Tắt' %></span>
+        <% } %>
+      </div>
+    <% }) %>
+
+    <!-- IP Blacklist Management -->
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid #e5e7eb;">
+      <strong style="font-size:0.84rem;">Danh sách IP bị chặn (Blacklist)</strong>
+      <% if (hasPermission('security:write')) { %>
+        <form onsubmit="addIpBlacklist(event)" style="display:flex; gap:6px; margin:8px 0 10px;">
+          <input type="text" id="waf-ban-ip" class="ad-input mono" placeholder="VD: 203.0.113.45" required style="flex:1;">
+          <input type="text" id="waf-ban-reason" class="ad-input" placeholder="Lý do chặn..." style="flex:1.2;">
+          <button type="submit" class="btn btn-danger btn-sm">Chặn IP</button>
+        </form>
+      <% } %>
+      <% if (wafStatus.blacklist.length === 0) { %>
+        <p class="text-muted" style="font-size:0.8rem;">Chưa có IP nào trong danh sách chặn.</p>
+      <% } else { %>
+        <% wafStatus.blacklist.forEach(entry => { %>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 10px; background:#fef2f2; border-radius:6px; margin-bottom:5px; font-size:0.8rem;">
+            <div><strong class="mono"><%= entry.ip %></strong> — <span class="text-muted"><%= entry.reason %></span></div>
+            <% if (hasPermission('security:write')) { %>
+              <button type="button" class="btn btn-outline btn-sm" onclick="removeIpBlacklist('<%= entry.ip %>')">Gỡ chặn</button>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <!-- WAF Recent Blocked Attacks Log -->
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e5e7eb;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <strong style="font-size:0.84rem;">Nhật ký WAF chặn gần nhất (<%= wafStatus.recentBlocks.length %>)</strong>
+        <span class="mono text-muted" style="font-size:0.72rem;">Whitelist: <%= wafStatus.whitelist.join(', ') %></span>
+      </div>
+      <% if (wafStatus.recentBlocks.length === 0) { %>
+        <p class="text-muted" style="font-size:0.78rem;">Chưa ghi nhận cuộc tấn công nào bị WAF chặn. Bấm "Thử SQLi / XSS / LFI" ở trên để kiểm chứng trực tiếp.</p>
+      <% } else { %>
+        <div class="table-wrap" style="max-height:190px; overflow:auto;">
+          <table class="ad-table">
+            <thead><tr><th>Mã / IP</th><th>Quy tắc</th><th>Mẫu phát hiện</th></tr></thead>
+            <tbody>
+              <% wafStatus.recentBlocks.slice(0, 6).forEach(blk => { %>
+                <tr>
+                  <td class="mono" style="font-size:0.74rem;"><strong><%= blk.id %></strong><div><%= blk.ip %></div></td>
+                  <td><span class="badge badge-danger"><%= blk.ruleId %></span></td>
+                  <td class="mono text-muted" style="font-size:0.73rem; max-width:200px; overflow:hidden; text-overflow:ellipsis;"><%= blk.excerpt %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Anti-DDoS (Slide 5) & HTTPS/TLS (Slide 10) & Dependency Audit (Slide 1) -->
+  <div>
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h2>Phòng Chống DDoS &amp; HTTPS/TLS (Slide 5 &amp; 10)</h2>
+          <p class="panel-sub">Rate Limiting đa tầng, giới hạn payload 256KB, TLS/HSTS &amp; chống Mixed Content</p>
+        </div>
+      </div>
+      <div class="form-grid-2" style="margin-bottom:12px;">
+        <div style="padding:12px; background:#f9fafb; border-radius:8px; border:1px solid #e5e7eb;">
+          <div class="text-muted" style="font-size:0.75rem;">Tổng yêu cầu đã lọc</div>
+          <strong class="mono" style="font-size:1.2rem;"><%= ddosStatus.totalRequests %></strong>
+          <div class="text-muted" style="font-size:0.74rem;">Đã giảm tốc (429): <strong><%= ddosStatus.totalThrottled %></strong></div>
+        </div>
+        <div style="padding:12px; background:#f0fdf4; border-radius:8px; border:1px solid #bbf7d0;">
+          <div class="text-muted" style="font-size:0.75rem;">Mã hóa vận chuyển (TLS)</div>
+          <strong class="mono text-success" style="font-size:0.95rem;">HTTPS :5443 / :5444</strong>
+          <div class="text-muted" style="font-size:0.74rem;">HSTS 1 năm • CSP upgrade-insecure</div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ad-table">
+          <thead><tr><th>Tầng Giới Hạn</th><th>Ngưỡng / Phút</th><th>Mục Đích</th></tr></thead>
+          <tbody>
+            <tr><td>Global Traffic</td><td class="mono"><%= ddosStatus.tiers.global.max %> req/60s</td><td>Chống HTTP Flood</td></tr>
+            <tr><td>Auth Endpoints</td><td class="mono"><%= ddosStatus.tiers.auth.max %> req/60s</td><td>Chống Brute-Force &amp; Credential Stuffing</td></tr>
+            <tr><td>REST API</td><td class="mono"><%= ddosStatus.tiers.api.max %> req/60s</td><td>Bảo vệ tài nguyên máy chủ</td></tr>
+            <tr><td>Chatbot API</td><td class="mono"><%= ddosStatus.tiers.chatbot.max %> req/60s</td><td>Chống spam truy vấn</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <% if (certInfo && certInfo.available) { %>
+        <div style="margin-top:12px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:0.75rem; line-height:1.55;">
+          <strong style="color:#133a2e;"><i class="fa-solid fa-certificate"></i> Chứng chỉ X.509 v3 TLS (<%= certInfo.keyType %>-<%= certInfo.keyBits %>)</strong>
+          <div class="mono text-muted">SANs: <%= certInfo.subjectAltName %></div>
+          <div class="mono text-muted">Hiệu lực: <%= certInfo.validFrom %> &rarr; <%= certInfo.validTo %></div>
+          <div class="mono text-muted" style="word-break:break-all;">SHA-256: <%= certInfo.fingerprint256 %></div>
+          <div class="text-muted" style="margin-top:3px;">Hỗ trợ Reverse-Proxy / Cloud CDN (<code>CF-Connecting-IP</code>, <code>Cache-Control</code> 7 ngày, 0 Mixed Content).</div>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Slide 1: Updates & Dependencies -->
+    <section class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h2>Cập Nhật Ứng Dụng &amp; Thư Viện (Slide 1)</h2>
+          <p class="panel-sub">Runtime: <strong class="mono"><%= depAudit.runtime.name %> <%= depAudit.runtime.version %></strong> • Lịch quét: <%= depAudit.schedule.frequency %></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="runDependencyAudit()">Quét lại ngay</button>
+      </div>
+      <div class="table-wrap">
+        <table class="ad-table">
+          <thead><tr><th>Gói Thư Viện</th><th>Phiên Bản</th><th>Đang Dùng</th><th>Trạng Thái</th></tr></thead>
+          <tbody>
+            <% depAudit.packages.forEach(pkg => { %>
+              <tr>
+                <td><strong class="mono"><%= pkg.name %></strong></td>
+                <td class="mono"><%= pkg.installedVersion %></td>
+                <td><span class="badge <%= pkg.usedInCode ? 'badge-success' : 'badge-warning' %>"><%= pkg.usedInCode ? 'Có sử dụng' : 'Dư thừa' %></span></td>
+                <td><span class="badge <%= pkg.status === 'up-to-date' ? 'badge-success' : 'badge-danger' %>"><%= pkg.status.toUpperCase() %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% if (depAudit.compatibility && depAudit.compatibility.checks) { %>
+        <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+          <% depAudit.compatibility.checks.forEach(ch => { %>
+            <span class="badge <%= ch.passed ? 'badge-success' : 'badge-danger' %>" style="font-size:0.72rem;">
+              <%= ch.passed ? '✓' : '✕' %> <%= ch.name %>
+            </span>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+</div>
+
+<!-- Row: Backup & Disaster Recovery (Slide 7) + Admin Account MFA & Password Policy (Slide 8) -->
+<div class="grid-2-eq">
+  <!-- Backup Manager -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Sao Lưu Đa Nơi &amp; Phục Hồi Dữ Liệu (Slide 7)</h2>
+        <p class="panel-sub">Lưu song song 2 vùng (<code>backups/primary</code> + <code>backups/mirror-offsite</code>) • SHA-256 + AES-256-GCM</p>
+      </div>
+      <% if (hasPermission('backups:write')) { %>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="createManualBackup()">
+            <i class="fa-solid fa-database"></i> Tạo Sao Lưu Ngay
+          </button>
+          <a href="<%= adminBase %>/api/security/backups/offline-encrypted" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-file-shield"></i> Tải Ngoại Tuyến (AES-256)
+          </a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="table-wrap">
+      <table class="ad-table">
+        <thead><tr><th>Mã Sao Lưu</th><th>Loại / Nội Dung</th><th>SHA-256</th><th>Thao Tác</th></tr></thead>
+        <tbody>
+          <% if (backups.backups.length === 0) { %>
+            <tr><td colspan="4" class="text-muted" style="text-align:center;">Chưa có bản sao lưu nào.</td></tr>
+          <% } else { %>
+            <% backups.backups.slice(0, 8).forEach(b => { %>
+              <tr>
+                <td>
+                  <strong class="mono" style="font-size:0.78rem;"><%= b.id %></strong>
+                  <div class="text-muted" style="font-size:0.72rem;"><%= new Date(b.createdAt).toLocaleString('vi-VN') %></div>
+                </td>
+                <td>
+                  <span class="badge badge-info"><%= b.type %></span>
+                  <div class="text-muted" style="font-size:0.73rem;"><%= b.summary.products %> SP • <%= b.summary.orders %> đơn</div>
+                </td>
+                <td class="mono text-muted" style="font-size:0.72rem;"><%= b.checksumSha256.slice(0, 12) %>…</td>
+                <td>
+                  <div style="display:flex; gap:5px;">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="verifyBackupItem('<%= b.id %>')">Kiểm tra</button>
+                    <% if (hasPermission('backups:write')) { %>
+                      <button type="button" class="btn btn-danger btn-sm" onclick="restoreBackupItem('<%= b.id %>')">Phục hồi</button>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Admin Account Security (Slide 8) -->
+  <section class="panel-card">
+    <div class="panel-head">
+      <div>
+        <h2>Bảo Vệ Tài Khoản Quản Trị — MFA/2FA &amp; Mật Khẩu (Slide 8)</h2>
+        <p class="panel-sub">Bắt buộc 2FA TOTP • Mật khẩu &gt; 12 ký tự • Không tái sử dụng 5 mật khẩu cũ • Đổi định kỳ 90 ngày</p>
+      </div>
+    </div>
+
+    <div style="padding:12px 14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <strong>Trạng thái 2FA (RFC 6238 TOTP):</strong>
+          <span class="badge badge-success"><%= mfaInfo.enabled ? 'ĐANG BẬT' : 'CHƯA BẬT' %></span>
+          <% if (mfaInfo.enabled) { %>
+            <div class="mono text-muted" style="font-size:0.74rem; margin-top:4px;">
+              Secret: <strong><%= mfaInfo.secret %></strong> • Mã hiện tại: <strong style="color:#133a2e;"><%= mfaInfo.currentCode %></strong> • Còn <%= mfaInfo.backupCodesCount %> mã dự phòng
+            </div>
+            <div class="mono text-muted" style="font-size:0.7rem; margin-top:3px; word-break:break-all;">
+              Authenticator URI: <code><%= mfaInfo.otpauthUri %></code>
+            </div>
+          <% } %>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="rotateAdminMfa()">Xoay khóa 2FA mới</button>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px; font-size:0.82rem;">
+      Chu kỳ mật khẩu quản trị: còn <strong class="mono"><%= currentUser.passwordExpiry.remainingDays %>/<%= currentUser.passwordExpiry.maxAgeDays %> ngày</strong> trước hạn đổi 90 ngày.
+    </div>
+
+    <form onsubmit="changeAdminStrongPassword(event)">
+      <div class="field">
+        <label>Mật khẩu hiện tại *</label>
+        <input type="password" id="cp-current" class="ad-input" required>
+      </div>
+      <div class="field">
+        <label>Mật khẩu mới (tối thiểu 13 ký tự, gồm HOA, thường, số &amp; ký tự đặc biệt) *</label>
+        <input type="password" id="cp-new" class="ad-input" required minlength="13" placeholder="VD: ChronoSecure#2027!">
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Cập nhật mật khẩu quản trị</button>
+    </form>
+  </section>
+</div>
+
+<!-- Google Identity Services (Client ID) + Gmail SMTP TLS Real OTP Config -->
+<section class="panel-card" id="smtp-config">
+  <div class="panel-head">
+    <div>
+      <h2>Cấu Hình Google Identity Services (ID Token) &amp; Gmail SMTP (OTP Thật)</h2>
+      <p class="panel-sub">
+        1) Tạo <strong>Google Client ID</strong> tại <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a> (Authorized JS origins: <code>http://localhost:5001</code>, <code>http://HSTWATCH.local:5001</code>).<br>
+        2) Tạo <strong>Mật khẩu ứng dụng 16 ký tự</strong> tại <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">myaccount.google.com/apppasswords</a> để gửi mã OTP 6 chữ số thẳng tới hộp thư Gmail của người dùng.
+      </p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <span class="badge <%= googleCfg.configured ? 'badge-success' : 'badge-warning' %>">
+        Google GIS: <%= googleCfg.configured ? 'Đã kết nối' : 'Chưa có Client ID' %>
+      </span>
+      <span class="badge <%= smtpCfg.configured ? 'badge-success' : 'badge-warning' %>">
+        Gmail SMTP: <%= smtpCfg.configured ? ('Đang bật (' + smtpCfg.user + ')') : 'Chưa kết nối' %>
+      </span>
+    </div>
+  </div>
+  <% if (hasPermission('security:write')) { %>
+    <form onsubmit="saveSmtpConfigForm(event)">
+      <div class="form-grid-2">
+        <div class="field" style="grid-column:1 / -1;">
+          <label>Google OAuth 2.0 Web Client ID (GOOGLE_CLIENT_ID)</label>
+          <input type="text" id="gis-client-id" class="ad-input mono" value="<%= googleCfg.clientId %>" placeholder="VD: 1234567890-xxxxxxxx.apps.googleusercontent.com">
+        </div>
+        <div class="field">
+          <label>Gmail gửi thư OTP (SMTP_USER)</label>
+          <input type="email" id="smtp-user" class="ad-input mono" value="<%= smtpCfg.user %>" placeholder="VD: tenban@gmail.com">
+        </div>
+        <div class="field">
+          <label>Mật khẩu ứng dụng 16 ký tự (SMTP_PASS) <%= smtpCfg.configured ? '— để trống nếu giữ nguyên' : '' %></label>
+          <input type="password" id="smtp-pass" class="ad-input mono" placeholder="xxxx xxxx xxxx xxxx">
+        </div>
+        <div class="field" style="grid-column:1 / -1;">
+          <label>Gửi thử 1 email OTP kiểm tra tới Gmail (tùy chọn)</label>
+          <input type="email" id="smtp-test-email" class="ad-input mono" placeholder="VD: nrohoangdubai@gmail.com">
+        </div>
+      </div>
+      <button type="submit" id="btn-save-smtp" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i> Lưu Cấu Hình Google Identity &amp; Gmail SMTP</button>
+    </form>
+  <% } %>
+</section>
+
+<!-- Incident Response (Slide 6) & SIEM Logs (Slide 4) -->
+<section class="panel-card">
+  <div class="panel-head">
+    <div>
+      <h2>Xử Lý Sự Cố Bảo Mật — Incident Response (Slide 6)</h2>
+      <p class="panel-sub">Tiếp nhận từ trang công khai /security-policy và cảnh báo SIEM</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="ad-table">
+      <thead><tr><th>Mã Sự Cố</th><th>Người Báo / Phân Loại</th><th>Mức Độ</th><th>Mô Tả</th><th>Trạng Thái</th></tr></thead>
+      <tbody>
+        <% incidents.forEach(inc => { %>
+          <tr>
+            <td class="mono"><strong><%= inc.incidentId %></strong></td>
+            <td><strong><%= inc.reporterName %></strong><div class="text-muted" style="font-size:0.75rem;"><%= inc.category %></div></td>
+            <td><span class="badge badge-<%= inc.severity %>"><%= inc.severity.toUpperCase() %></span></td>
+            <td style="max-width:340px;"><%= inc.description %></td>
+            <td>
+              <% if (hasPermission('security:write')) { %>
+                <select class="ad-select" onchange="updateIncidentStatus('<%= inc.incidentId %>', this.value)">
+                  <option value="open" <%= inc.status === 'open' ? 'selected' : '' %>>Mới tiếp nhận</option>
+                  <option value="investigating" <%= inc.status === 'investigating' ? 'selected' : '' %>>Đang điều tra</option>
+                  <option value="resolved" <%= inc.status === 'resolved' ? 'selected' : '' %>>Đã xử lý</option>
+                </select>
+              <% } else { %>
+                <span class="badge badge-info"><%= inc.status %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel-card">
+  <div class="panel-head">
+    <div>
+      <h2>Nhật Ký Giám Sát SIEM Tập Trung (Slide 4)</h2>
+      <p class="panel-sub">Hiển thị <%= auditLogs.length %> sự kiện mới nhất (WAF, DDoS, 2FA, RBAC, Backup, Đơn hàng)</p>
+    </div>
+    <input type="text" id="siem-filter" class="ad-input" placeholder="Lọc theo hành động, tài khoản, IP..." onkeyup="filterSiemTable()">
+  </div>
+
+  <% if (siemReport.alerts.length > 0) { %>
+    <div style="margin-bottom:14px; display:flex; flex-direction:column; gap:8px;">
+      <% siemReport.alerts.forEach(a => { %>
+        <div style="padding:10px 14px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; font-size:0.82rem; color:#991b1b;">
+          <strong>[<%= a.level %>] <%= a.category %>:</strong> <%= a.message %> — <em><%= a.recommendation %></em>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="table-wrap">
+    <table class="ad-table" id="siem-logs-table">
+      <thead><tr><th>Thời Gian</th><th>Tài Khoản / IP</th><th>Sự Kiện</th><th>Đối Tượng</th><th>Chi Tiết</th></tr></thead>
+      <tbody>
+        <% auditLogs.forEach(log => { %>
+          <tr>
+            <td class="mono text-muted" style="font-size:0.75rem; white-space:nowrap;"><%= new Date(log.createdAt).toLocaleString('vi-VN') %></td>
+            <td><strong><%= log.actor %></strong><div class="mono text-muted" style="font-size:0.72rem;"><%= log.role %><%= log.ip ? ' • ' + log.ip : '' %></div></td>
+            <td><span class="badge badge-<%= log.severity || 'info' %> mono"><%= log.action %></span></td>
+            <td class="mono" style="font-size:0.76rem;"><%= log.target || '-' %></td>
+            <td style="font-size:0.81rem;"><%= log.detail %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<%- include('partials/shell-end') %>

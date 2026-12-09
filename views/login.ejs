@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <title>Đăng Nhập | HSTWATCH • CHRONO LUXE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <% if (googleConfigured) { %>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <% } %>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #1c242b;
+      background: #f7f4ee;
+    }
+
+    .auth-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      background:
+        radial-gradient(920px 620px at 8% -10%, rgba(19, 58, 46, 0.08), transparent 62%),
+        radial-gradient(760px 560px at 95% 105%, rgba(169, 132, 74, 0.11), transparent 60%),
+        #f7f4ee;
+    }
+
+    /* Left: Pure Luxury Watch Showcase */
+    .auth-showcase {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 48px 54px;
+      color: #f9f6f0;
+      background:
+        linear-gradient(160deg, rgba(13, 38, 30, 0.72) 0%, rgba(11, 28, 22, 0.88) 100%),
+        url('https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=1400&q=85') center/cover no-repeat;
+      overflow: hidden;
+    }
+    .auth-showcase::after {
+      content: '';
+      position: absolute;
+      inset: 24px;
+      border: 1px solid rgba(228, 201, 148, 0.24);
+      border-radius: 24px;
+      pointer-events: none;
+    }
+
+    .login-brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      color: #f9f6f0;
+      text-decoration: none;
+      position: relative;
+      z-index: 1;
+      width: fit-content;
+    }
+    .brand-crest {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(228, 201, 148, 0.58);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      color: #e4c994;
+      background: rgba(15, 42, 33, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.24rem;
+      letter-spacing: 0.16em;
+      font-weight: 600;
+      display: block;
+    }
+    .brand-sub {
+      display: block;
+      font-size: 0.66rem;
+      letter-spacing: 0.26em;
+      color: rgba(228, 201, 148, 0.88);
+      margin-top: 2px;
+    }
+
+    .showcase-body {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: auto 0;
+      padding: 40px 0;
+    }
+    .showcase-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: #e4c994;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+    .showcase-body h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.1rem, 3.3vw, 2.85rem);
+      line-height: 1.18;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+    .showcase-body h2 em {
+      font-style: italic;
+      color: #e8cfa0;
+      font-weight: 500;
+    }
+    .showcase-body p {
+      font-size: 0.94rem;
+      line-height: 1.78;
+      color: rgba(247, 243, 236, 0.84);
+    }
+
+    .showcase-foot {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      letter-spacing: 0.08em;
+      color: rgba(244, 240, 232, 0.68);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Right: Clean Minimal Login Card */
+    .auth-panel-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 28px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 253, 249, 0.95);
+      border: 1px solid rgba(19, 58, 46, 0.09);
+      border-radius: 28px;
+      padding: 46px 38px;
+      box-shadow: 0 28px 64px rgba(19, 58, 46, 0.08);
+      backdrop-filter: blur(14px);
+      text-align: center;
+    }
+
+    .card-emblem {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      margin: 0 auto 18px;
+      background: linear-gradient(145deg, #164436, #0e2c23);
+      color: #e4c994;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(19, 58, 46, 0.22);
+    }
+
+    .auth-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: #9a7538;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .auth-card h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: #133a2e;
+      font-weight: 600;
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+    .auth-lead {
+      font-size: 0.88rem;
+      color: #636b73;
+      line-height: 1.62;
+      margin-bottom: 28px;
+    }
+
+    .auth-alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .auth-alert.show { display: block; }
+    .auth-alert.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .auth-alert.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .auth-alert.info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+    .gis-mount-zone {
+      min-height: 50px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .google-pill-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid rgba(19, 58, 46, 0.16);
+      background: #ffffff;
+      color: #1f2937;
+      font-size: 0.94rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(19, 58, 46, 0.06);
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .google-pill-btn:hover {
+      border-color: #133a2e;
+      box-shadow: 0 10px 24px rgba(19, 58, 46, 0.11);
+      transform: translateY(-1.5px);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 24px 0;
+      color: #9ca3af;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(19, 58, 46, 0.11);
+    }
+
+    .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      height: 48px;
+      border-radius: 999px;
+      border: 1px solid rgba(19, 58, 46, 0.22);
+      background: transparent;
+      color: #133a2e;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .admin-btn:hover {
+      background: #133a2e;
+      color: #ffffff;
+      border-color: #133a2e;
+      transform: translateY(-1.5px);
+    }
+
+    @media (max-width: 900px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-showcase { min-height: 290px; padding: 32px 24px; }
+      .showcase-body { padding: 24px 0; }
+      .auth-card { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-shell">
+    <!-- Left: Luxury Watch Showcase -->
+    <aside class="auth-showcase">
+      <a href="/" class="login-brand-mark">
+        <span class="brand-crest">H</span>
+        <span>
+          <span class="brand-title">HSTWATCH</span>
+          <span class="brand-sub">CHRONO LUXE HOROLOGY</span>
+        </span>
+      </a>
+
+      <div class="showcase-body">
+        <div class="showcase-eyebrow">Haute Horlogerie • Genève &amp; Tokyo</div>
+        <h2>Vẻ đẹp vĩnh cửu của <em>từng nhịp thời gian</em></h2>
+        <p>
+          Tuyển chọn những tuyệt tác đồng hồ cơ chính hãng từ Thụy Sĩ &amp; Nhật Bản — bảo hành quốc tế 5 năm, thẩm định chuyên sâu và dịch vụ chăm sóc riêng tư.
+        </p>
+      </div>
+
+      <div class="showcase-foot">
+        <span>&copy; 2026 HSTWATCH</span>
+        <span>Boutique Hà Nội • TP. Hồ Chí Minh</span>
+      </div>
+    </aside>
+
+    <!-- Right: Pure Login Only (Google + Admin) -->
+    <main class="auth-panel-wrap">
+      <section class="auth-card">
+        <div class="card-emblem">H</div>
+        <div class="auth-eyebrow">HSTWATCH Boutique</div>
+        <h1>Đăng Nhập</h1>
+        <p class="auth-lead">
+          Đăng nhập nhanh bằng tài khoản Google để khám phá bộ sưu tập và quản lý đơn hàng của bạn.
+        </p>
+
+        <div id="login-alert" class="auth-alert" role="alert"></div>
+        <input type="hidden" id="login-next-url" value="<%= nextUrl || '/' %>">
+
+        <% if (googleConfigured) { %>
+          <div id="g_id_signin_mount" class="gis-mount-zone">
+            <span style="font-size:0.84rem; color:#6b7280;">
+              <i class="fa-solid fa-spinner fa-spin"></i> Đang tải Google...
+            </span>
+          </div>
+        <% } else { %>
+          <button type="button" class="google-pill-btn" onclick="handleUnconfiguredGoogleClick()">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.45a5.52 5.52 0 0 1-2.39 3.62v3h3.87c2.26-2.08 3.56-5.15 3.56-8.65z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.29v3.1A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.29 14.29A7.2 7.2 0 0 1 4.91 12c0-.79.14-1.56.38-2.29V6.61H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.39l4-3.1z"/>
+              <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.61l4 3.1C6.23 6.87 8.88 4.76 12 4.76z"/>
+            </svg>
+            <span>Đăng nhập bằng Google</span>
+          </button>
+        <% } %>
+
+        <div class="auth-divider">Quản trị</div>
+
+        <a href="<%= adminPortalUrl %>/login" class="admin-btn">
+          <i class="fa-solid fa-user-shield"></i>
+          <span>Đăng nhập Quản trị viên (Admin)</span>
+        </a>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function getCsrfToken() {
+      return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    function showLoginAlert(message, type = 'info') {
+      const box = document.getElementById('login-alert');
+      if (!box) return;
+      box.className = `auth-alert show ${type}`;
+      box.textContent = message;
+    }
+
+    function handleUnconfiguredGoogleClick() {
+      showLoginAlert('Chưa gắn GOOGLE_CLIENT_ID trong file .env (hoặc Admin Security) để mở chọn tài khoản Google.', 'info');
+    }
+
+    <% if (googleConfigured) { %>
+    const GOOGLE_CLIENT_ID = <%- JSON.stringify(googleClientId) %>;
+
+    async function handleGoogleCredentialResponse(response) {
+      if (!response || !response.credential) {
+        showLoginAlert('Không nhận được phản hồi xác thực từ Google. Vui lòng thử lại.', 'error');
+        return;
+      }
+      showLoginAlert('Đang xác thực tài khoản Google...', 'info');
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-Token': getCsrfToken()
+          },
+          body: JSON.stringify({
+            credential: response.credential,
+            next: document.getElementById('login-next-url')?.value || '/'
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showLoginAlert(data.message || 'Xác thực Google thất bại.', 'error');
+          return;
+        }
+        showLoginAlert(data.message || 'Xác thực thành công!', 'success');
+        setTimeout(() => {
+          window.location.href = data.redirect || (data.status === 'pending' ? '/otp' : '/');
+        }, 300);
+      } catch {
+        showLoginAlert('Không thể kết nối máy chủ. Vui lòng thử lại.', 'error');
+      }
+    }
+
+    function initGoogleIdentityButton() {
+      const mount = document.getElementById('g_id_signin_mount');
+      if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+        setTimeout(initGoogleIdentityButton, 180);
+        return;
+      }
+      if (mount) mount.innerHTML = '';
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        callback: handleGoogleCredentialResponse,
+        ux_mode: 'popup',
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      window.google.accounts.id.renderButton(mount, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'signin_with',
+        shape: 'pill',
+        logo_alignment: 'left',
+        width: 340,
+        locale: 'vi'
+      });
+    }
+
+    window.addEventListener('load', initGoogleIdentityButton);
+    <% } %>
+  </script>
+</body>
+</html>

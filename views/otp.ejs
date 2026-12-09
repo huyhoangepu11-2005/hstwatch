@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= csrfToken %>">
+  <title>Xác Thực Email OTP | HSTWATCH • CHRONO LUXE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(860px 560px at 10% 0%, rgba(19, 58, 46, 0.08), transparent 60%),
+        radial-gradient(740px 520px at 90% 100%, rgba(169, 132, 74, 0.11), transparent 60%),
+        #f7f4ee;
+      color: #1c242b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .otp-card {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 253, 249, 0.96);
+      border: 1px solid rgba(19, 58, 46, 0.10);
+      border-radius: 26px;
+      padding: 38px 34px;
+      box-shadow: 0 24px 60px rgba(19, 58, 46, 0.09);
+    }
+
+    .otp-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9a7538;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .otp-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.75rem;
+      color: #133a2e;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .otp-sub {
+      font-size: 0.87rem;
+      color: #5b636b;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .verified-google-chip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: #f5f2eb;
+      border: 1px solid rgba(19, 58, 46, 0.10);
+      margin-bottom: 20px;
+    }
+    .verified-google-chip img,
+    .verified-google-chip .avatar-fallback {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .verified-google-chip .avatar-fallback {
+      background: #133a2e;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .chip-meta { min-width: 0; flex: 1; }
+    .chip-meta strong { display: block; font-size: 0.92rem; color: #133a2e; }
+    .chip-meta span { display: block; font-size: 0.8rem; color: #5b636b; overflow: hidden; text-overflow: ellipsis; }
+    .chip-status {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .otp-alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .otp-alert.show { display: block; }
+    .otp-alert.info { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .otp-alert.success { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .otp-alert.error { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 7px;
+    }
+    .timer-badge {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.78rem;
+      color: #133a2e;
+      font-weight: 700;
+    }
+
+    .otp-input {
+      width: 100%;
+      height: 58px;
+      padding: 0 16px;
+      border: 1.5px solid rgba(19, 58, 46, 0.22);
+      border-radius: 14px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 1.7rem;
+      font-weight: 700;
+      letter-spacing: 0.45em;
+      text-align: center;
+      color: #133a2e;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .otp-input:focus {
+      border-color: #133a2e;
+      box-shadow: 0 0 0 4px rgba(19, 58, 46, 0.08);
+    }
+
+    .text-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border: 1.5px solid rgba(19, 58, 46, 0.16);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      color: #1c242b;
+      outline: none;
+    }
+    .text-input:focus { border-color: #133a2e; }
+
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: #133a2e;
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .btn-primary:hover { background: #0e2c23; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .otp-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .link-btn {
+      border: none;
+      background: transparent;
+      color: #133a2e;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .link-btn:hover { text-decoration: underline; }
+    .link-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .smtp-hint {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #f5c26b;
+      font-size: 0.8rem;
+      color: #78350f;
+      line-height: 1.55;
+    }
+    .smtp-hint a { color: #133a2e; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main class="otp-card">
+    <div class="otp-eyebrow">Lớp Xác Thực Thứ 2 • Email OTP</div>
+    <h1 class="otp-title">Nhập mã OTP từ Gmail</h1>
+    <p class="otp-sub">
+      Tài khoản Google của bạn đã được xác minh danh tính và đang chờ kích hoạt. Nhập mã <strong>OTP 6 chữ số</strong> được gửi tới hộp thư Gmail bên dưới.
+    </p>
+
+    <div class="verified-google-chip">
+      <% if (pendingUser.avatar) { %>
+        <img src="<%= pendingUser.avatar %>" alt="<%= pendingUser.fullName %>">
+      <% } else { %>
+        <span class="avatar-fallback"><%= (pendingUser.fullName || pendingUser.email || 'G').charAt(0).toUpperCase() %></span>
+      <% } %>
+      <div class="chip-meta">
+        <strong><%= pendingUser.fullName %></strong>
+        <span><%= pendingUser.email %></span>
+      </div>
+      <span class="chip-status">Pending</span>
+    </div>
+
+    <div id="otp-alert" class="otp-alert" role="alert"></div>
+
+    <form id="otp-verify-form" onsubmit="handleVerifyOtp(event)">
+      <div class="field">
+        <label for="otp-code-input">
+          <span>Mã OTP 6 chữ số *</span>
+          <span class="timer-badge" id="otp-countdown"><%= hasActiveOtp ? ('Còn ' + Math.floor(remainSec / 60) + ':' + String(remainSec % 60).padStart(2, '0')) : 'Chưa gửi mã' %></span>
+        </label>
+        <input type="text" id="otp-code-input" class="otp-input" maxlength="6" inputmode="numeric" pattern="\d{6}" placeholder="••••••" required autocomplete="one-time-code" autofocus>
+      </div>
+
+      <div class="field">
+        <label for="otp-fullname-input">Họ và tên hiển thị trên HSTWATCH</label>
+        <input type="text" id="otp-fullname-input" class="text-input" value="<%= pendingUser.fullName %>" required>
+      </div>
+
+      <button type="submit" id="btn-verify-otp" class="btn-primary">
+        Xác thực OTP &amp; Kích hoạt tài khoản
+      </button>
+    </form>
+
+    <div class="otp-actions">
+      <button type="button" id="btn-resend-otp" class="link-btn" onclick="handleResendOtp()">
+        <i class="fa-solid fa-rotate-right"></i> Gửi lại mã OTP
+      </button>
+      <button type="button" class="link-btn" style="color:#6b7280;" onclick="handleCancelPending()">
+        Dùng tài khoản Google khác
+      </button>
+    </div>
+  </main>
+
+  <script>
+    const HAS_ACTIVE_OTP = <%= hasActiveOtp ? 'true' : 'false' %>;
+    let remainingSec = <%= Number(remainSec || 0) %>;
+    let countdownInterval = null;
+    let resendInterval = null;
+
+    function csrf() {
+      return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    function showOtpAlert(msg, type = 'info') {
+      const box = document.getElementById('otp-alert');
+      if (!box) return;
+      box.className = `otp-alert show ${type}`;
+      box.textContent = msg;
+    }
+
+    function startExpiryCountdown(sec) {
+      if (countdownInterval) clearInterval(countdownInterval);
+      remainingSec = Math.max(0, Number(sec || 0));
+      const badge = document.getElementById('otp-countdown');
+      const render = () => {
+        if (!badge) return;
+        if (remainingSec <= 0) {
+          badge.textContent = 'Đã hết hạn';
+          badge.style.color = '#991b1b';
+          clearInterval(countdownInterval);
+          return;
+        }
+        badge.style.color = '#133a2e';
+        const m = Math.floor(remainingSec / 60);
+        const s = String(remainingSec % 60).padStart(2, '0');
+        badge.textContent = `Hết hạn sau ${m}:${s}`;
+      };
+      render();
+      countdownInterval = setInterval(() => {
+        remainingSec -= 1;
+        render();
+      }, 1000);
+    }
+
+    function startResendCooldown(sec) {
+      if (resendInterval) clearInterval(resendInterval);
+      const btn = document.getElementById('btn-resend-otp');
+      let left = Math.max(0, Number(sec || 30));
+      if (!btn || left <= 0) return;
+      btn.disabled = true;
+      btn.textContent = `Gửi lại mã (${left}s)`;
+      resendInterval = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(resendInterval);
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-rotate-right"></i> Gửi lại mã OTP';
+        } else {
+          btn.textContent = `Gửi lại mã (${left}s)`;
+        }
+      }, 1000);
+    }
+
+    async function dispatchOtp(endpoint) {
+      showOtpAlert('Đang gửi mã OTP 6 chữ số tới hộp thư Gmail của bạn...', 'info');
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() },
+          body: JSON.stringify({})
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showOtpAlert(data.message || 'Không thể gửi mã OTP lúc này.', 'error');
+          if (data.retryAfterSec) startResendCooldown(data.retryAfterSec);
+          return;
+        }
+        showOtpAlert(data.message || 'Đã gửi mã OTP 6 chữ số về Gmail của bạn!', 'success');
+        startExpiryCountdown(data.expiresSec || 300);
+        startResendCooldown(data.cooldownSec || 30);
+      } catch {
+        showOtpAlert('Không thể kết nối máy chủ để gửi mã OTP.', 'error');
+      }
+    }
+
+    async function handleResendOtp() {
+      await dispatchOtp('/api/auth/resend-otp');
+    }
+
+    async function handleVerifyOtp(e) {
+      e.preventDefault();
+      const otp = document.getElementById('otp-code-input').value.replace(/\s+/g, '');
+      const fullName = document.getElementById('otp-fullname-input').value.trim();
+      const btn = document.getElementById('btn-verify-otp');
+      btn.disabled = true;
+      btn.textContent = 'Đang xác thực mã OTP...';
+
+      try {
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() },
+          body: JSON.stringify({ otp, fullName })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showOtpAlert(data.message || 'Mã OTP không hợp lệ.', 'error');
+          return;
+        }
+        showOtpAlert('Kích hoạt tài khoản thành công! Đang đưa bạn vào HSTWATCH...', 'success');
+        setTimeout(() => {
+          window.location.href = data.redirect || '/';
+        }, 450);
+      } catch {
+        showOtpAlert('Lỗi kết nối máy chủ khi xác thực OTP.', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Xác thực OTP & Kích hoạt tài khoản';
+      }
+    }
+
+    async function handleCancelPending() {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf() },
+        body: JSON.stringify({})
+      }).catch(() => {});
+      window.location.href = '/login';
+    }
+
+    window.addEventListener('load', () => {
+      if (HAS_ACTIVE_OTP && remainingSec > 0) {
+        startExpiryCountdown(remainingSec);
+      } else {
+        dispatchOtp('/api/auth/send-otp');
+      }
+    });
+  </script>
+</body>
+</html>

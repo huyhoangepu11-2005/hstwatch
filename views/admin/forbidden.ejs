@@ -1,0 +1,13 @@
+<%- include('partials/shell-start', { pageTitle: '403 Không Đủ Quyền | CHRONO Admin', headerTitle: 'Kiểm Soát Phân Quyền (Least Privilege)' }) %>
+
+<div class="panel-card" style="max-width:600px; margin:36px auto; text-align:center; padding:42px 28px;">
+  <div style="font-size:3rem; color:#b91c1c; margin-bottom:10px;"><i class="fa-solid fa-user-lock"></i></div>
+  <h2 style="font-size:1.35rem; margin-bottom:8px;">403 — Không Đủ Quyền Truy Cập</h2>
+  <p class="text-muted" style="margin-bottom:14px;">
+    Vai trò hiện tại của bạn là <strong><%= currentUser ? currentUser.roleLabel : '' %></strong>.
+    Theo nguyên tắc <strong>Least Privilege (Cấp quyền tối thiểu)</strong>, trang này yêu cầu quyền <code class="mono"><%= requiredPermission %></code>.
+  </p>
+  <a href="<%= adminBase || '/' %>" class="btn btn-primary">Quay về Tổng quan</a>
+</div>
+
+<%- include('partials/shell-end') %>

@@ -1,0 +1,425 @@
+<%- include('partials/head', { pageTitle: 'Tài Khoản Cá Nhân | CHRONO LUXE' }) %>
+<%- include('partials/header', { activePage: 'account' }) %>
+
+<main class="container account-page">
+  <div class="account-head-bar">
+    <div class="account-profile-brief">
+      <% if (user.avatar) { %>
+        <img src="<%= user.avatar %>" alt="<%= user.fullName %>" class="account-avatar-lg" referrerpolicy="no-referrer">
+      <% } else { %>
+        <div class="account-avatar-fallback"><%= (user.fullName || user.username || 'U').charAt(0).toUpperCase() %></div>
+      <% } %>
+      <div>
+        <span class="editorial-kicker" style="margin-bottom:4px;">TÀI KHOẢN THÀNH VIÊN CHRONO LUXE</span>
+        <h1 class="account-title"><%= user.fullName %></h1>
+        <div class="account-meta-line">
+          <span class="mono">@<%= user.username %></span>
+          <span>•</span>
+          <span><%= user.email || 'Chưa cập nhật email' %></span>
+          <span>•</span>
+          <span class="provider-pill"><%= user.authProvider === 'google' ? 'Google' : user.authProvider === 'facebook' ? 'Facebook' : 'Tài khoản thường' %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="account-quick-stats">
+      <div class="acc-stat">
+        <strong><%= (user.addresses || []).length %></strong>
+        <span>Địa chỉ đã lưu</span>
+      </div>
+      <div class="acc-stat">
+        <strong><%= (user.savedVouchers || []).length %></strong>
+        <span>Voucher trong ví</span>
+      </div>
+      <div class="acc-stat">
+        <strong><%= myOrders.length %></strong>
+        <span>Đơn hàng</span>
+      </div>
+    </div>
+  </div>
+
+  <% if (!user.hasShippingProfile || needAddressNotice) { %>
+    <div class="account-required-banner" role="alert">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      <div>
+        <strong>Bạn chưa đăng ký thông tin nhận hàng (Tên người nhận, SĐT &amp; Địa chỉ)!</strong>
+        <p>Để đảm bảo giao nhận chính xác và mở khóa tính năng đặt mua hàng, vui lòng thêm ít nhất 1 địa chỉ nhận hàng bên dưới. Sau khi đăng ký, bạn chỉ cần chọn 1 chạm khi thanh toán mà không phải nhập lại.</p>
+      </div>
+    </div>
+  <% } %>
+
+  <div class="account-layout">
+    <!-- Left Sidebar Navigation -->
+    <aside class="account-sidebar">
+      <button type="button" class="acc-nav-btn active" data-acc-tab="addresses" onclick="switchAccountTab('addresses')">
+        <i class="fa-solid fa-location-dot"></i>
+        <span>Sổ địa chỉ &amp; SĐT (<%= (user.addresses || []).length %>)</span>
+      </button>
+      <button type="button" class="acc-nav-btn" data-acc-tab="vouchers" onclick="switchAccountTab('vouchers')">
+        <i class="fa-solid fa-ticket"></i>
+        <span>Kho Voucher ưu đãi (<%= (user.savedVouchers || []).length %>)</span>
+      </button>
+      <button type="button" class="acc-nav-btn" data-acc-tab="orders" onclick="switchAccountTab('orders')">
+        <i class="fa-solid fa-bag-shopping"></i>
+        <span>Đơn hàng của tôi (<%= myOrders.length %>)</span>
+      </button>
+      <button type="button" class="acc-nav-btn" data-acc-tab="profile" onclick="switchAccountTab('profile')">
+        <i class="fa-regular fa-id-card"></i>
+        <span>Thông tin hồ sơ</span>
+      </button>
+    </aside>
+
+    <!-- Right Content Panels -->
+    <div class="account-main">
+      <!-- PANEL 1: ADDRESS BOOK -->
+      <section id="acc-panel-addresses" class="acc-panel active">
+        <div class="acc-card">
+          <div class="acc-card-head">
+            <div>
+              <h2>Sổ Địa Chỉ &amp; Số Điện Thoại Nhận Hàng</h2>
+              <p class="text-muted">Bạn có thể tạo nhiều địa chỉ &amp; số điện thoại khác nhau (nhà riêng, cơ quan, tặng người thân...) để chọn nhanh khi thanh toán.</p>
+            </div>
+            <button type="button" class="btn-primary-sm" onclick="toggleAddressForm(true)">
+              <i class="fa-solid fa-plus"></i> Thêm địa chỉ mới
+            </button>
+          </div>
+
+          <!-- Inline Add / Edit Address Form -->
+          <form id="address-form-box" class="address-form-box <%= (user.addresses || []).length === 0 ? 'open' : '' %>" onsubmit="handleSaveAddress(event)">
+            <input type="hidden" id="addr-id">
+            <h3 id="addr-form-title" style="font-size:1.15rem; margin-bottom:12px;">
+              <%= (user.addresses || []).length === 0 ? 'Đăng ký thông tin nhận hàng đầu tiên để mở khóa mua sắm' : 'Thêm địa chỉ nhận hàng mới' %>
+            </h3>
+
+            <div class="form-row-2">
+              <div class="input-field">
+                <label for="addr-name">Tên người nhận *</label>
+                <input type="text" id="addr-name" required value="<%= user.fullName %>" placeholder="VD: Nguyễn Văn A">
+              </div>
+              <div class="input-field">
+                <label for="addr-phone">Số điện thoại nhận hàng *</label>
+                <input type="tel" id="addr-phone" required placeholder="09xxxxxxxx" pattern="[0-9+\s.-]{9,15}">
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="input-field">
+                <label for="addr-city">Tỉnh / Thành phố *</label>
+                <select id="addr-city" required>
+                  <option value="Hà Nội">Hà Nội</option>
+                  <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                  <option value="Đà Nẵng">Đà Nẵng</option>
+                  <option value="Hải Phòng">Hải Phòng</option>
+                  <option value="Cần Thơ">Cần Thơ</option>
+                  <option value="Bắc Ninh">Bắc Ninh</option>
+                  <option value="Quảng Ninh">Quảng Ninh</option>
+                  <option value="Tỉnh / Thành phố khác">Tỉnh / Thành phố khác</option>
+                </select>
+              </div>
+              <div class="input-field">
+                <label for="addr-label">Loại địa chỉ</label>
+                <select id="addr-label">
+                  <option value="Nhà riêng">Nhà riêng</option>
+                  <option value="Văn phòng">Văn phòng</option>
+                  <option value="Khác">Khác</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="input-field">
+              <label for="addr-detail">Địa chỉ chi tiết (Số nhà, tên đường, phường/xã, quận/huyện) *</label>
+              <input type="text" id="addr-detail" required placeholder="VD: Số 88 Lý Thường Kiệt, Phường Trần Hưng Đạo, Hoàn Kiếm">
+            </div>
+
+            <label class="checkout-check-pill" style="margin-bottom:14px;">
+              <input type="checkbox" id="addr-default" <%= (user.addresses || []).length === 0 ? 'checked' : '' %>>
+              <span>Đặt làm địa chỉ nhận hàng mặc định</span>
+            </label>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" id="addr-submit-btn" class="btn-primary-sm">
+                <i class="fa-solid fa-check"></i> Lưu địa chỉ này
+              </button>
+              <button type="button" class="btn-outline-sm" onclick="toggleAddressForm(false)">Hủy</button>
+            </div>
+          </form>
+
+          <!-- Saved Addresses List -->
+          <div id="saved-addresses-list" class="saved-addresses-list">
+            <% if (!user.addresses || user.addresses.length === 0) { %>
+              <div class="acc-empty-box">
+                <i class="fa-solid fa-map-location-dot"></i>
+                <p>Chưa có địa chỉ nhận hàng nào. Hãy điền thông tin ở khung trên để bắt đầu mua sắm!</p>
+              </div>
+            <% } else { %>
+              <% user.addresses.forEach(addr => { %>
+                <article class="saved-addr-card <%= addr.isDefault ? 'is-default' : '' %>">
+                  <div class="saved-addr-main">
+                    <div class="saved-addr-top">
+                      <strong><%= addr.recipientName %></strong>
+                      <span class="saved-addr-sep">|</span>
+                      <span class="mono"><%= addr.phone %></span>
+                      <span class="addr-type-pill"><%= addr.label || 'Nhà riêng' %></span>
+                      <% if (addr.isDefault) { %>
+                        <span class="addr-default-pill">Mặc định</span>
+                      <% } %>
+                    </div>
+                    <div class="saved-addr-line"><%= addr.addressDetail %>, <%= addr.city %></div>
+                  </div>
+                  <div class="saved-addr-actions">
+                    <% if (!addr.isDefault) { %>
+                      <button type="button" class="btn-outline-sm" onclick="setAddressDefault('<%= addr.id %>')">Đặt mặc định</button>
+                    <% } %>
+                    <button type="button" class="btn-outline-sm" onclick="editSavedAddress('<%= addr.id %>')">Sửa</button>
+                    <button type="button" class="btn-outline-sm" style="color:var(--danger);" onclick="deleteSavedAddress('<%= addr.id %>')">Xóa</button>
+                  </div>
+                </article>
+              <% }) %>
+            <% } %>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: VOUCHER WALLET -->
+      <section id="acc-panel-vouchers" class="acc-panel">
+        <div class="acc-card">
+          <div class="acc-card-head">
+            <div>
+              <h2>Kho Mã Giảm Giá &amp; Voucher CHRONO LUXE</h2>
+              <p class="text-muted">Lưu voucher vào ví để bấm chọn 1 chạm ngay trong bước Thanh toán (không cần nhớ mã).</p>
+            </div>
+          </div>
+
+          <div class="voucher-wallet-grid">
+            <% allPromos.forEach(promo => {
+                 const isSaved = (user.savedVouchers || []).includes(promo.code);
+            %>
+              <article class="voucher-ticket <%= isSaved ? 'saved' : '' %>">
+                <div class="voucher-ticket-left">
+                  <span class="voucher-tag mono"><%= promo.code %></span>
+                  <strong>
+                    <%= promo.type === 'percent' ? `Giảm ${promo.value}%` : promo.type === 'freeship' ? 'FREESHIP' : `-${(promo.value/1000).toLocaleString('vi-VN')}K` %>
+                  </strong>
+                </div>
+                <div class="voucher-ticket-body">
+                  <h4><%= promo.description %></h4>
+                  <div class="text-muted" style="font-size:0.78rem;">
+                    <%= promo.minOrder > 0 ? `Đơn tối thiểu ${promo.minOrder.toLocaleString('vi-VN')} ₫` : 'Áp dụng cho mọi đơn hàng' %>
+                  </div>
+                </div>
+                <div class="voucher-ticket-action">
+                  <button type="button" class="<%= isSaved ? 'btn-outline-sm' : 'btn-primary-sm' %>" onclick="toggleUserVoucher('<%= promo.code %>', this)">
+                    <%= isSaved ? '✓ Đã lưu' : 'Lưu mã' %>
+                  </button>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: MY ORDERS -->
+      <section id="acc-panel-orders" class="acc-panel">
+        <div class="acc-card">
+          <div class="acc-card-head">
+            <div>
+              <h2>Đơn Hàng Của Tôi (<%= myOrders.length %>)</h2>
+              <p class="text-muted">Theo dõi nhanh trạng thái kiểm định &amp; giao hàng của các đơn bạn đã đặt</p>
+            </div>
+            <a href="/orders" class="btn-outline-sm">Tra cứu vận đơn khác</a>
+          </div>
+
+          <% if (myOrders.length === 0) { %>
+            <div class="acc-empty-box">
+              <i class="fa-solid fa-bag-shopping"></i>
+              <p>Bạn chưa có đơn hàng nào. Hãy khám phá bộ sưu tập đồng hồ chính hãng!</p>
+              <a href="/#catalog" class="btn-primary-sm" style="margin-top:10px;">Mua sắm ngay</a>
+            </div>
+          <% } else { %>
+            <div style="display:flex; flex-direction:column; gap:12px;">
+              <% myOrders.forEach(o => { %>
+                <div class="saved-addr-card">
+                  <div class="saved-addr-main">
+                    <div class="saved-addr-top">
+                      <a href="/orders?q=<%= encodeURIComponent(o.orderId) %>" class="mono" style="font-weight:700; color:var(--forest);"><%= o.orderId %></a>
+                      <span class="status-badge status-<%= o.status %>"><%= STATUS_LABELS[o.status] || o.status %></span>
+                    </div>
+                    <div class="saved-addr-line">
+                      <%= o.items.map(i => `${i.name} ×${i.qty}`).join(', ') %>
+                    </div>
+                    <div class="text-muted" style="font-size:0.78rem; margin-top:4px;">
+                      Ngày đặt: <%= new Date(o.createdAt).toLocaleString('vi-VN') %> • Tổng: <strong><%= o.total.toLocaleString('vi-VN') %> ₫</strong>
+                    </div>
+                  </div>
+                  <a href="/orders?q=<%= encodeURIComponent(o.orderId) %>" class="btn-outline-sm">Xem chi tiết</a>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- PANEL 4: PROFILE INFO -->
+      <section id="acc-panel-profile" class="acc-panel">
+        <div class="acc-card">
+          <div class="acc-card-head">
+            <div>
+              <h2>Thông Tin Hồ Sơ Cá Nhân</h2>
+              <p class="text-muted">Cập nhật tên hiển thị và email nhận hóa đơn điện tử</p>
+            </div>
+          </div>
+
+          <form id="profile-update-form" onsubmit="handleUpdateProfile(event)" style="max-width:520px;">
+            <div class="input-field">
+              <label for="prof-fullname">Họ và tên *</label>
+              <input type="text" id="prof-fullname" required value="<%= user.fullName %>">
+            </div>
+            <div class="input-field">
+              <label for="prof-email">Email nhận hóa đơn &amp; thông báo đơn hàng</label>
+              <input type="email" id="prof-email" value="<%= user.email %>" placeholder="email@domain.com">
+            </div>
+            <button type="submit" class="btn-primary-sm">Lưu thay đổi hồ sơ</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+  window.__ACCOUNT_ADDRESSES__ = <%- JSON.stringify(user.addresses || []).replace(/</g, '\\u003c') %>;
+
+  function switchAccountTab(tab) {
+    document.querySelectorAll('.acc-nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.accTab === tab);
+    });
+    document.querySelectorAll('.acc-panel').forEach(panel => {
+      panel.classList.toggle('active', panel.id === `acc-panel-${tab}`);
+    });
+    if (history.replaceState) history.replaceState(null, '', `#${tab}`);
+  }
+
+  function toggleAddressForm(show) {
+    const form = document.getElementById('address-form-box');
+    if (!form) return;
+    if (show) {
+      form.reset();
+      document.getElementById('addr-id').value = '';
+      document.getElementById('addr-name').value = window.__CURRENT_USER__?.fullName || '';
+      document.getElementById('addr-form-title').textContent = 'Thêm địa chỉ nhận hàng mới';
+      form.classList.add('open');
+      document.getElementById('addr-name')?.focus();
+    } else {
+      form.classList.remove('open');
+    }
+  }
+
+  function editSavedAddress(addressId) {
+    const addr = (window.__ACCOUNT_ADDRESSES__ || []).find(a => a.id === addressId);
+    if (!addr) return;
+    const form = document.getElementById('address-form-box');
+    document.getElementById('addr-id').value = addr.id;
+    document.getElementById('addr-name').value = addr.recipientName || '';
+    document.getElementById('addr-phone').value = addr.phone || '';
+    document.getElementById('addr-city').value = addr.city || 'Hà Nội';
+    document.getElementById('addr-label').value = addr.label || 'Nhà riêng';
+    document.getElementById('addr-detail').value = addr.addressDetail || '';
+    document.getElementById('addr-default').checked = Boolean(addr.isDefault);
+    document.getElementById('addr-form-title').textContent = 'Chỉnh sửa địa chỉ nhận hàng';
+    form.classList.add('open');
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function handleSaveAddress(e) {
+    e.preventDefault();
+    const id = document.getElementById('addr-id').value.trim();
+    const payload = {
+      recipientName: document.getElementById('addr-name').value.trim(),
+      phone: document.getElementById('addr-phone').value.trim(),
+      city: document.getElementById('addr-city').value,
+      label: document.getElementById('addr-label').value,
+      addressDetail: document.getElementById('addr-detail').value.trim(),
+      isDefault: document.getElementById('addr-default').checked
+    };
+
+    try {
+      const res = await fetch(id ? `/api/account/addresses/${encodeURIComponent(id)}` : '/api/account/addresses', {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        showToast(data.message || 'Không thể lưu địa chỉ', 'error');
+        return;
+      }
+      showToast(id ? 'Đã cập nhật địa chỉ nhận hàng!' : 'Đã lưu địa chỉ nhận hàng! Bạn có thể mua hàng ngay.', 'success');
+      setTimeout(() => window.location.reload(), 550);
+    } catch {
+      showToast('Không thể kết nối máy chủ.', 'error');
+    }
+  }
+
+  async function setAddressDefault(addressId) {
+    const res = await fetch(`/api/account/addresses/${encodeURIComponent(addressId)}/default`, { method: 'POST' });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Đã đặt làm địa chỉ mặc định!', 'success');
+      setTimeout(() => window.location.reload(), 400);
+    }
+  }
+
+  async function deleteSavedAddress(addressId) {
+    if (!confirm('Bạn có chắc muốn xóa địa chỉ nhận hàng này?')) return;
+    const res = await fetch(`/api/account/addresses/${encodeURIComponent(addressId)}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Đã xóa địa chỉ.', 'info');
+      setTimeout(() => window.location.reload(), 400);
+    }
+  }
+
+  async function toggleUserVoucher(code, btn) {
+    const res = await fetch('/api/account/vouchers/toggle', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      showToast(data.message || 'Lỗi lưu voucher', 'error');
+      return;
+    }
+    showToast(data.saved ? `Đã lưu mã ${code} vào ví voucher!` : `Đã bỏ lưu mã ${code}.`, 'success');
+    setTimeout(() => window.location.reload(), 400);
+  }
+
+  async function handleUpdateProfile(e) {
+    e.preventDefault();
+    const res = await fetch('/api/account/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fullName: document.getElementById('prof-fullname').value.trim(),
+        email: document.getElementById('prof-email').value.trim()
+      })
+    });
+    const data = await res.json();
+    if (!data.success) {
+      showToast(data.message || 'Cập nhật thất bại', 'error');
+      return;
+    }
+    showToast('Đã cập nhật thông tin hồ sơ!', 'success');
+    setTimeout(() => window.location.reload(), 450);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const hash = window.location.hash.replace('#', '');
+    if (['addresses', 'vouchers', 'orders', 'profile'].includes(hash)) {
+      switchAccountTab(hash);
+    }
+  });
+</script>
+
+<%- include('partials/drawers') %>
+<%- include('partials/footer') %>
