@@ -81,8 +81,11 @@
         }
       : null
   ).replace(/</g, '\\u003c') %>;
+  window.__PAGE_CONTEXT__ = {
+    currentPage: '<%= typeof activePage !== "undefined" ? activePage : "home" %>'
+  };
 </script>
-<script src="/js/app.js?v=20261215b"></script>
+<script src="/js/app.js?v=20261215j"></script>
 <% if (typeof extraScript !== 'undefined' && extraScript) { %>
   <script src="<%= extraScript %>"></script>
 <% } %>

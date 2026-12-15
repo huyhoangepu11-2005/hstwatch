@@ -384,7 +384,8 @@
   </a>
 
   <!-- Nút Hỗ trợ Online (Phía dưới) -->
-  <button type="button" id="chatbot-fab" class="dq-fab-support" onclick="toggleChatbot()" aria-label="Mở Chuyên viên Horology HSTWATCH">
+  <button type="button" id="chatbot-fab" class="dq-fab-support" onclick="toggleChatbot()" aria-label="Mở Trợ lý VIP HST WATCH AI Concierge">
+    <span class="dq-fab-live-dot" aria-hidden="true"></span>
     <span class="dq-fab-support-icon" aria-hidden="true">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
         <path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5.07A7 7 0 0 1 18.93 11H17a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9zm0 17a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2z"></path>
@@ -394,48 +395,47 @@
   </button>
 </div>
 
-<section id="chatbot-panel" class="chatbot-panel" aria-label="Chuyên viên tư vấn đồng hồ HSTWATCH • CHRONO LUXE" aria-hidden="true">
-  <div class="chatbot-header">
+<section id="chatbot-panel" class="chatbot-panel hst-ai-drawer" aria-label="Trợ lý VIP HST WATCH — Tư vấn & Đặt hàng trực tiếp" aria-hidden="true">
+  <!-- Tầng 1: Header (#0D0D0D, cao 60px) -->
+  <div class="chatbot-header hst-ai-header">
     <div class="chatbot-head-left">
-      <img src="/images/hst-emblem.png" alt="HST WATCH" class="chatbot-avatar-img">
-      <div>
-        <h4>Chuyên Viên Horology</h4>
-        <span class="chatbot-status"><span class="status-online-dot"></span> Trực tuyến • Tư vấn size, bộ máy &amp; đơn hàng</span>
+      <div class="hst-ai-avatar-wrap">
+        <img src="/images/hst-emblem.png" alt="HST WATCH" class="chatbot-avatar-img">
+        <span class="hst-ai-avatar-dot" aria-hidden="true"></span>
+      </div>
+      <div class="hst-ai-title-col">
+        <h4>Trợ lý VIP HST WATCH</h4>
+        <span class="chatbot-status">
+          <span class="status-online-dot"></span>
+          Trực tuyến • Hỗ trợ đặt hàng &amp; Phối dây 3D
+        </span>
       </div>
     </div>
     <div class="chatbot-head-actions">
-      <button type="button" class="chatbot-head-btn" onclick="sendChatbotQuick('Tìm đồng hồ theo nhu cầu')" title="Chọn mẫu theo nhu cầu (3 bước)">
-        <i class="fa-regular fa-compass"></i>
-      </button>
-      <button type="button" class="chatbot-head-btn" onclick="resetChatbot()" title="Làm mới hội thoại">
+      <button type="button" class="chatbot-head-btn" onclick="resetChatbot()" title="Làm mới hội thoại" aria-label="Làm mới hội thoại">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
-      <button type="button" class="chatbot-head-btn" onclick="toggleChatbot(false)" aria-label="Đóng">
-        <i class="fa-solid fa-xmark"></i>
+      <button type="button" class="chatbot-head-btn" onclick="toggleChatbot(false)" title="Thu nhỏ / Đóng" aria-label="Thu nhỏ / Đóng">
+        <i class="fa-solid fa-minus"></i>
       </button>
     </div>
   </div>
 
-  <!-- Interactive Mode Bar inside Chat -->
-  <div class="chatbot-mode-strip">
-    <button type="button" onclick="sendChatbotQuick('Tìm đồng hồ theo nhu cầu')"><i class="fa-solid fa-sliders"></i> Chọn mẫu 3 bước</button>
-    <button type="button" onclick="sendChatbotQuick('Cổ tay 16.5 cm đeo size nào')"><i class="fa-solid fa-ruler"></i> Tính size cổ tay</button>
-    <button type="button" onclick="sendChatbotQuick('So sánh Seiko và Tissot')"><i class="fa-solid fa-scale-balanced"></i> So sánh mẫu</button>
-  </div>
+  <!-- Tầng 2: Vùng nội dung hội thoại (#F7F7F7, cuộn mượt) -->
+  <div id="chatbot-messages" class="chatbot-messages hst-ai-messages"></div>
 
-  <div id="chatbot-messages" class="chatbot-messages"></div>
+  <!-- Tầng 3: Thanh gợi ý nhanh (Quick-Reply Chips theo ngữ cảnh trang) -->
+  <div id="chatbot-quick-replies" class="chatbot-quick-replies hst-ai-quick-chips" aria-label="Gợi ý nhanh"></div>
 
-  <div id="chatbot-quick-replies" class="chatbot-quick-replies">
-    <button type="button" onclick="sendChatbotQuick('Gợi ý đồng hồ bán chạy')">Bán chạy nhất</button>
-    <button type="button" onclick="sendChatbotQuick('Đồng hồ dưới 15 triệu')">Dưới 15 triệu</button>
-    <button type="button" onclick="sendChatbotQuick('Chuẩn kháng nước ATM là gì')">Chống nước ATM</button>
-    <button type="button" onclick="sendChatbotQuick('Cách bảo dưỡng đồng hồ cơ')">Bảo dưỡng cơ</button>
-    <button type="button" onclick="sendChatbotQuick('Mã giảm giá hiện có')">Mã ưu đãi</button>
-    <button type="button" onclick="sendChatbotQuick('ORD-842190')">Tra đơn mẫu</button>
-  </div>
-
-  <form class="chatbot-input-bar" onsubmit="handleChatbotSubmit(event)">
-    <input type="text" id="chatbot-input" autocomplete="off" placeholder="VD: cổ tay 16.5cm, so sánh Seiko & Tissot, ORD-842190...">
-    <button type="submit" aria-label="Gửi tin nhắn"><i class="fa-solid fa-paper-plane"></i></button>
+  <!-- Tầng 4: Thanh nhập liệu (Footer Input — #FFFFFF, cao 56px) -->
+  <form class="chatbot-input-bar hst-ai-footer-input" onsubmit="handleChatbotSubmit(event)">
+    <input type="file" id="chatbot-image-input" accept="image/*" hidden onchange="handleChatbotImageUpload(event)">
+    <button type="button" class="hst-ai-attach-btn" onclick="document.getElementById('chatbot-image-input')?.click()" title="Gửi ảnh đồng hồ đang đeo để AI nhận diện & tư vấn dây" aria-label="Đính kèm ảnh đồng hồ">
+      <i class="fa-regular fa-image"></i>
+    </button>
+    <input type="text" id="chatbot-input" autocomplete="off" placeholder="Nhập câu hỏi, tên mẫu hoặc nhắn 'Đặt hàng'...">
+    <button type="submit" class="hst-ai-send-btn" aria-label="Gửi tin nhắn">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
   </form>
 </section>
