@@ -58,7 +58,7 @@ function createSeedUsers() {
     {
       id: 1,
       username: 'admin',
-      fullName: 'Nguyễn Quang Minh (Super Admin)',
+      fullName: 'Tạ Huy Hoàng',
       email: 'admin@chronoluxe.vn',
       role: 'super_admin',
       authProvider: 'local',
@@ -68,7 +68,7 @@ function createSeedUsers() {
       passwordChangedAt: nowIso,
       mfaEnabled: true,
       mfaSecret: 'JBSWY3DPEHPK3PXPCHRONO26',
-      mfaBackupCodes: ['CL26-A101', 'CL26-B202', 'CL26-C303', 'CL26-D404', 'CL26-E505', 'CL26-F606'],
+      mfaBackupCodes: ['H8K4-9P2M', 'Q3W7-5N8X', 'R6T2-4V9C', 'B9D5-7L1F', 'M2J8-6Z3K', 'X5N1-8H4Q'],
       lastReviewedAt: nowIso,
       createdAt: '2026-11-01T08:00:00.000Z'
     },
@@ -558,6 +558,313 @@ const SEED_PRODUCTS = [
     reviews: [
       { id: 1001, author: 'Võ Minh Triết', rating: 4.9, comment: 'Dạ quang sáng rực trong tối, benzel xoay tách tách rất đã tay.', date: '2026-11-22', verified: true }
     ]
+  },
+  {
+    id: 11,
+    sku: 'CL-OR-BMOH',
+    name: 'Orient Bambino Open Heart Automatic Classic',
+    brand: 'Orient',
+    category: 'Cơ Tự Động',
+    badge: 'Lộ cơ',
+    price: 8900000,
+    originalPrice: 10500000,
+    stock: 15,
+    sold: 58,
+    rating: 4.9,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Biểu tượng đồng hồ cơ Nhật Bản với cửa sổ lộ tim Open Heart tinh tế tại góc 9 giờ, kính khoáng siêu cong cổ điển cùng bộ máy In-house F6T22 bền bỉ hỗ trợ lên cót tay.',
+    highlights: [
+      'Cửa sổ Open Heart khoe trọn chuyển động bánh lắc nhịp nhàng',
+      'Kính vòm cổ điển tạo hiệu ứng chiều sâu vintage đặc trưng',
+      'Nắp đáy kính trong suốt dễ dàng chiêm ngưỡng rotor tự động'
+    ],
+    specs: {
+      movement: 'In-house Automatic F6T22',
+      caseSize: '40.5 mm',
+      thickness: '11.8 mm',
+      glass: 'Kính khoáng siêu cong Domed',
+      waterResist: '30m (3 ATM)',
+      strap: 'Da bê nâu cổ điển khâu chỉ tay',
+      powerReserve: '40 giờ',
+      origin: 'Nhật Bản'
+    },
+    reviews: [
+      { id: 1101, author: 'Nguyễn Đức Mạnh', rating: 5, comment: 'Thiết kế lộ cơ rất thanh lịch, tầm giá dưới 10 triệu khó mẫu nào vượt qua.', date: '2026-11-24', verified: true },
+      { id: 1102, author: 'Trần Minh Khôi', rating: 4.8, comment: 'Dây da mềm, lên tay ôm gọn với sơ mi trắng.', date: '2026-11-10', verified: true }
+    ]
+  },
+  {
+    id: 12,
+    sku: 'CL-TS-PRX80',
+    name: 'Tissot PRX Powermatic 80 Ice Blue Waffle',
+    brand: 'Tissot',
+    category: 'Cơ Tự Động',
+    badge: 'Swiss Made',
+    price: 19600000,
+    originalPrice: 22800000,
+    stock: 10,
+    sold: 74,
+    rating: 5.0,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1612817159949-195b6eb9e31a?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Thiết kế vỏ tonneau liền dây thép tích hợp đình đám thập niên 1978 kết hợp mặt số dập vân Tapisserie xanh băng thời thượng và bộ máy Powermatic 80 trữ cót 80 giờ chuẩn Thụy Sĩ.',
+    highlights: [
+      'Dây thép tích hợp đánh xước phay bắt sáng cực kỳ sắc nét',
+      'Mặt số vân ô vuông Waffle xanh băng cuốn hút',
+      'Dây tóc Nivachron™ chống từ trường và kháng nước 100m'
+    ],
+    specs: {
+      movement: 'Powermatic 80.111 Automatic',
+      caseSize: '40.0 mm',
+      thickness: '10.9 mm',
+      glass: 'Sapphire phủ chống phản quang AR',
+      waterResist: '100m (10 ATM)',
+      strap: 'Thép không gỉ 316L liền vỏ khóa bướm',
+      powerReserve: '80 giờ',
+      origin: 'Thụy Sĩ'
+    },
+    reviews: [
+      { id: 1201, author: 'Lê Hoàng Sơn', rating: 5, comment: 'Dây thép bắt sáng đẹp không tì vết, đeo đi làm hay đi tiệc đều nổi bật.', date: '2026-11-26', verified: true },
+      { id: 1202, author: 'Phạm Tuấn Kiệt', rating: 5, comment: 'Trữ cót 80 giờ cực tiện, đóng gói từ HSTWATCH rất chỉn chu.', date: '2026-11-17', verified: true }
+    ]
+  },
+  {
+    id: 13,
+    sku: 'CL-CT-ECCH',
+    name: 'Citizen Eco-Drive Tsuyosa Solar Chronograph',
+    brand: 'Citizen',
+    category: 'Năng Lượng Ánh Sáng',
+    badge: 'Eco-Drive',
+    price: 9400000,
+    originalPrice: 11200000,
+    stock: 16,
+    sold: 41,
+    rating: 4.8,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1539874754764-5a96559165b0?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Kết hợp công nghệ Eco-Drive sạc bằng mọi nguồn ánh sáng với tính năng bấm giờ thể thao Chronograph 3 mặt phụ chính xác 1/5 giây, chống nước 100m và kính Sapphire bền bỉ.',
+    highlights: [
+      'Sạc pin từ ánh sáng tự nhiên và đèn văn phòng, không cần thay pin',
+      'Chức năng Chronograph đo tốc độ Tachymeter thể thao',
+      'Trữ năng lượng lên tới 9 tháng khi sạc đầy'
+    ],
+    specs: {
+      movement: 'Eco-Drive Caliber B620 Solar',
+      caseSize: '41.0 mm',
+      thickness: '11.4 mm',
+      glass: 'Kính Sapphire chống trầy',
+      waterResist: '100m (10 ATM)',
+      strap: 'Thép không gỉ 316L đánh phay xước',
+      powerReserve: '9 tháng (Sạc ánh sáng)',
+      origin: 'Nhật Bản'
+    },
+    reviews: [
+      { id: 1301, author: 'Đinh Công Minh', rating: 4.8, comment: 'Rất thực dụng, đeo gần như không phải lo lắng chuyện pin hay sai giờ.', date: '2026-11-21', verified: true }
+    ]
+  },
+  {
+    id: 14,
+    sku: 'CL-SK-SSC81',
+    name: 'Seiko Prospex Speedtimer Solar Chronograph',
+    brand: 'Seiko',
+    category: 'Năng Lượng Ánh Sáng',
+    badge: 'Panda Dial',
+    price: 16500000,
+    originalPrice: 18900000,
+    stock: 9,
+    sold: 49,
+    rating: 4.9,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1619134778706-7015533a6150?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Kế thừa di sản Speedtimer 1969 với mặt số Panda trắng – đen kinh điển, vận hành bởi cỗ máy Solar V192 hấp thụ ánh sáng trực tiếp qua 3 mặt phụ bấm giờ và hiển thị mức trữ năng lượng.',
+    highlights: [
+      'Size 39mm chuẩn mực cổ tay người Việt, lên tay cực kỳ cân đối',
+      'Kính Sapphire cong phủ AR chống chói và dạ quang LumiBrite',
+      'Pin năng lượng ánh sáng dự trữ tới 6 tháng trong bóng tối'
+    ],
+    specs: {
+      movement: 'Seiko Solar Caliber V192',
+      caseSize: '39.0 mm',
+      thickness: '13.3 mm',
+      glass: 'Curved Sapphire phủ AR',
+      waterResist: '100m (10 ATM)',
+      strap: 'Thép không gỉ 316L khóa bấm 3 nấc',
+      powerReserve: '6 tháng (Sạc ánh sáng)',
+      origin: 'Nhật Bản'
+    },
+    reviews: [
+      { id: 1401, author: 'Hoàng Việt Anh', rating: 5, comment: 'Mặt Panda ngoài đời quá xuất sắc, size 39mm đeo cực kỳ vừa vặn.', date: '2026-11-25', verified: true }
+    ]
+  },
+  {
+    id: 15,
+    sku: 'CL-FC-SLHW',
+    name: 'Frederique Constant Slimline Hand-Wound Gold',
+    brand: 'Frederique Constant',
+    category: 'Lên Cót Tay',
+    badge: 'Swiss Made',
+    price: 38500000,
+    originalPrice: 44000000,
+    stock: 4,
+    sold: 14,
+    rating: 5.0,
+    reviewsCount: 1,
+    image: 'https://images.unsplash.com/photo-1594576722512-582bcd46fba3?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1594576722512-582bcd46fba3?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Kiệt tác Dress Watch lên cót tay siêu mỏng chỉ 7.7mm đến từ Geneva, kết hợp vỏ mạ vàng 18K sang trọng, kim lá Leaf thanh mảnh và kim giây rốn tại góc 6 giờ.',
+    highlights: [
+      'Thân vỏ siêu mỏng 7.7mm dành riêng cho trang phục Vest & Tuxedo',
+      'Bộ máy lên cót tay FC-435 hoàn thiện vân Côtes de Genève',
+      'Mặt kính Sapphire lồi chống trầy và dây da cá sấu khâu tay'
+    ],
+    specs: {
+      movement: 'Calibre FC-435 Hand-Winding Swiss',
+      caseSize: '39.0 mm',
+      thickness: '7.7 mm',
+      glass: 'Sapphire lồi chống trầy',
+      waterResist: '30m (3 ATM)',
+      strap: 'Da cá sấu nâu đen cao cấp',
+      powerReserve: '42 giờ',
+      origin: 'Thụy Sĩ'
+    },
+    reviews: [
+      { id: 1501, author: 'Nguyễn Bảo Long', rating: 5, comment: 'Rất mỏng và tinh tế, cảm giác vặn cót tay êm ái chuẩn Thụy Sĩ.', date: '2026-11-27', verified: true }
+    ]
+  },
+  {
+    id: 16,
+    sku: 'CL-TS-CP01',
+    name: 'Cặp Đôi Tissot Tradition Classic Duo (Nam & Nữ)',
+    brand: 'Tissot',
+    category: 'Đồng Hồ Đôi',
+    badge: 'Đồng Hồ Đôi',
+    price: 24900000,
+    originalPrice: 29500000,
+    stock: 7,
+    sold: 34,
+    rating: 5.0,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1518131672697-613becd4fab5?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1518131672697-613becd4fab5?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1587836374828-4dbafa94cf0e?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Bộ đồng hồ đôi Thụy Sĩ sang trọng dành cho lễ cưới, kỷ niệm ngày yêu và quà tặng doanh nhân. Thiết kế đồng bộ mặt số trắng vân Guilloché thanh lịch, vỏ thép mạ vàng hồng ấm áp và hộp gỗ đôi cao cấp.',
+    highlights: [
+      'Trọn bộ 2 chiếc đồng bộ: Bản Nam 40.0mm & Bản Nữ 28.0mm',
+      'Tặng kèm hộp quà đôi gỗ sơn mài & dịch vụ khắc laser tên kỷ niệm',
+      'Kính Sapphire nguyên khối chống xước và bảo hành 5 năm cả cặp'
+    ],
+    specs: {
+      movement: 'Swiss Quartz ETA F06.111 (Nam & Nữ)',
+      caseSize: 'Nam 40mm / Nữ 28mm',
+      thickness: '7.5 mm',
+      glass: 'Kính Sapphire nguyên khối',
+      waterResist: '30m (3 ATM)',
+      strap: 'Da bê dập vân cá sấu nâu đồng bộ',
+      powerReserve: 'Pin Thụy Sĩ 3 năm',
+      origin: 'Thụy Sĩ'
+    },
+    reviews: [
+      { id: 1601, author: 'Trần Quang Minh & Thảo Linh', rating: 5, comment: 'Mua làm quà kỷ niệm ngày cưới, hộp đôi siêu sang và đeo lên tay cực kỳ hợp nhau!', date: '2026-11-28', verified: true },
+      { id: 1602, author: 'Lê Thanh Hà', rating: 5, comment: 'Shop khắc tên mặt đáy rất đẹp, giao hỏa tốc đúng hẹn.', date: '2026-11-16', verified: true }
+    ]
+  },
+  {
+    id: 17,
+    sku: 'CL-LG-CP02',
+    name: 'Cặp Đôi Longines La Grande Classique Pair Edition',
+    brand: 'Longines',
+    category: 'Đồng Hồ Đôi',
+    badge: 'Limited Đôi',
+    price: 78500000,
+    originalPrice: 89000000,
+    stock: 3,
+    sold: 11,
+    rating: 5.0,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1526045431048-f857369baa09?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1526045431048-f857369baa09?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1509048191080-d2984bad6ae5?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Biểu tượng thượng lưu của nhà Longines với độ mỏng ấn tượng chỉ 5.2mm, cọc số La Mã cổ điển và dây thép demi mạ vàng PVD 18K tôn vinh phong thái gắn kết bền lâu cho các cặp đôi.',
+    highlights: [
+      'Trọn bộ cặp đôi cao cấp: Bản Nam 38.0mm & Bản Nữ 29.0mm',
+      'Thân vỏ siêu mỏng 5.2mm ôm trọn cổ tay thanh thoát',
+      'Kèm chứng nhận chính hãng quốc tế & hộp trình bày VIP đôi'
+    ],
+    specs: {
+      movement: 'Longines Calibre L420 Swiss Made',
+      caseSize: 'Nam 38mm / Nữ 29mm',
+      thickness: '5.2 mm',
+      glass: 'Sapphire nguyên khối phủ chống lóa',
+      waterResist: '30m (3 ATM)',
+      strap: 'Thép 316L demi mạ vàng PVD 18K',
+      powerReserve: 'Pin Thụy Sĩ 4 năm',
+      origin: 'Thụy Sĩ'
+    },
+    reviews: [
+      { id: 1701, author: 'Phạm Hoàng Quân', rating: 5, comment: 'Rất mỏng, nhẹ và đẳng cấp. Vợ mình cực kỳ thích bộ này.', date: '2026-11-29', verified: true }
+    ]
+  },
+  {
+    id: 18,
+    sku: 'CL-SK-CP03',
+    name: 'Cặp Đôi Seiko Presage Zen Garden Couple Automatic',
+    brand: 'Seiko',
+    category: 'Đồng Hồ Đôi',
+    badge: 'Cơ Đôi',
+    price: 22400000,
+    originalPrice: 26200000,
+    stock: 8,
+    sold: 27,
+    rating: 4.9,
+    reviewsCount: 2,
+    image: 'https://images.unsplash.com/photo-1548171915-e79a380a2a4b?auto=format&fit=crop&w=900&q=80',
+    gallery: [
+      'https://images.unsplash.com/photo-1548171915-e79a380a2a4b?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=900&q=80'
+    ],
+    description: 'Cặp đồng hồ cơ tự động Nhật Bản lấy cảm hứng từ khu vườn thiền Karesansui với mặt số dập vân sóng cát tinh xảo, kim xanh nung sắc nét và nắp đáy lộ cơ cho cả nam và nữ.',
+    highlights: [
+      'Cả 2 chiếc đều sử dụng bộ máy cơ Automatic Nhật Bản bền bỉ',
+      'Mặt số vân vườn thiền Zen Garden dập nổi thủ công cực tinh tế',
+      'Cắt mắt dây miễn phí cho cả cặp tại Boutique Hà Nội & TP.HCM'
+    ],
+    specs: {
+      movement: 'Automatic 4R35 (Nam) & 4R38 (Nữ)',
+      caseSize: 'Nam 41mm / Nữ 34mm',
+      thickness: '11.2 mm',
+      glass: 'Kính Sapphire kép chống trầy',
+      waterResist: '30m (3 ATM)',
+      strap: 'Thép không gỉ 316L mắt mịn',
+      powerReserve: '41 giờ',
+      origin: 'Nhật Bản'
+    },
+    reviews: [
+      { id: 1801, author: 'Nguyễn Nhật Minh', rating: 5, comment: 'Hiếm có cặp đồng hồ đôi nào cả nam lẫn nữ đều là máy cơ đẹp đến vậy!', date: '2026-11-30', verified: true }
+    ]
   }
 ];
 
@@ -713,6 +1020,10 @@ function migrateUsersIfNeeded(users) {
 
     // Đảm bảo tài khoản quản trị mặc định luôn có MFA + mật khẩu mạnh > 12 ký tự
     if (u.username === 'admin') {
+      if (!u.fullName || /nguyễn\s+(quang|anh)\s+minh/i.test(u.fullName)) {
+        u.fullName = 'Tạ Huy Hoàng';
+        changed = true;
+      }
       if (!u.mfaEnabled || !u.mfaSecret) {
         u.mfaEnabled = true;
         u.mfaSecret = 'JBSWY3DPEHPK3PXPCHRONO26';
@@ -741,6 +1052,22 @@ function migrateUsersIfNeeded(users) {
   return changed;
 }
 
+function migrateProductsIfNeeded(products) {
+  let changed = false;
+  const existingSkus = new Set(products.map(p => String(p.sku || '').toUpperCase()));
+  for (const seed of SEED_PRODUCTS) {
+    const skuKey = String(seed.sku || '').toUpperCase();
+    if (skuKey && !existingSkus.has(skuKey)) {
+      const maxId = products.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0);
+      const targetId = products.some(p => Number(p.id) === Number(seed.id)) ? maxId + 1 : seed.id;
+      products.push(structuredClone({ ...seed, id: targetId }));
+      existingSkus.add(skuKey);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 function ensureStore() {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -755,7 +1082,12 @@ function ensureStore() {
       store = JSON.parse(raw);
       storeMtimeMs = stat.mtimeMs;
       let needsSave = false;
-      if (!Array.isArray(store.products)) { store.products = structuredClone(SEED_PRODUCTS); needsSave = true; }
+      if (!Array.isArray(store.products)) {
+        store.products = structuredClone(SEED_PRODUCTS);
+        needsSave = true;
+      } else if (migrateProductsIfNeeded(store.products)) {
+        needsSave = true;
+      }
       if (!Array.isArray(store.orders)) { store.orders = structuredClone(SEED_ORDERS); needsSave = true; }
       if (!Array.isArray(store.inquiries)) { store.inquiries = structuredClone(SEED_INQUIRIES); needsSave = true; }
       if (!Array.isArray(store.users) || store.users.length === 0) {

@@ -615,11 +615,17 @@ function createStorefrontApp(options = {}) {
     const brands = db.getBrands();
     const categories = db.getCategories();
     const featured = allProducts.find(p => p.id === 2) || allProducts[0];
+    const featuredWatches = allProducts.slice().sort((a, b) => (b.sold || 0) - (a.sold || 0)).slice(0, 6);
+    const swissWatches = allProducts.filter(p => /thụy/i.test(p.specs?.origin || '') || /swiss/i.test(p.badge || '')).slice(0, 6);
+    const japanWatches = allProducts.filter(p => /nhật/i.test(p.specs?.origin || '')).slice(0, 6);
 
     res.render('index', {
       activePage: 'home',
       products,
       featured,
+      featuredWatches,
+      swissWatches,
+      japanWatches,
       brands,
       categories,
       totalCatalogCount: allProducts.length,
@@ -680,6 +686,11 @@ function createStorefrontApp(options = {}) {
   // Trang Chính sách Bảo mật & Báo cáo sự cố công khai (Slide 6)
   app.get('/security-policy', (req, res) => {
     res.render('security-policy', { activePage: 'security' });
+  });
+
+  // Trang Liên hệ Zalo chính thức của HST WATCH (Quét QR & nhắn tin trực tiếp)
+  app.get('/zalo', (req, res) => {
+    res.render('zalo', { activePage: 'zalo' });
   });
 
   // Tách biệt Host Quản trị: truy cập /admin trên cổng khách hàng sẽ bị chặn 403 & chỉ dẫn sang cổng Admin riêng!
