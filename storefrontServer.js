@@ -609,9 +609,9 @@ function createStorefrontApp(options = {}) {
   // TRANG WEB STOREFRONT (SSR - EJS)
   // ========================
   app.get('/', requireAuth, (req, res) => {
-    const { search, brand, category, priceRange, inStock, sort } = req.query;
+    const { search, brand, category, origin, strap, priceRange, inStock, sort } = req.query;
     const allProducts = db.getAll({});
-    const products = db.getAll({ search, brand, category, priceRange, inStock, sort });
+    const products = db.getAll({ search, brand, category, origin, strap, priceRange, inStock, sort });
     const brands = db.getBrands();
     const categories = db.getCategories();
     const featured = allProducts.find(p => p.id === 2) || allProducts[0];
@@ -633,6 +633,8 @@ function createStorefrontApp(options = {}) {
         search: search || '',
         brand: brand || 'all',
         category: category || 'all',
+        origin: origin || 'all',
+        strap: strap || 'all',
         priceRange: priceRange || 'all',
         inStock: inStock || '',
         sort: sort || ''

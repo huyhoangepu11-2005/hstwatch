@@ -1240,7 +1240,7 @@ module.exports = {
   getAll: (query = {}) => {
     const data = ensureStore();
     let result = [...data.products];
-    const { search, brand, category, priceRange, inStock, sort } = query;
+    const { search, brand, category, origin, strap, priceRange, inStock, sort } = query;
 
     if (search) {
       const q = search.toLowerCase().trim();
@@ -1249,7 +1249,11 @@ module.exports = {
         p.brand.toLowerCase().includes(q) ||
         (p.sku && p.sku.toLowerCase().includes(q)) ||
         (p.category && p.category.toLowerCase().includes(q)) ||
-        (p.specs?.movement && p.specs.movement.toLowerCase().includes(q))
+        (p.badge && p.badge.toLowerCase().includes(q)) ||
+        (p.specs?.movement && p.specs.movement.toLowerCase().includes(q)) ||
+        (p.specs?.strap && p.specs.strap.toLowerCase().includes(q)) ||
+        (p.specs?.waterResist && p.specs.waterResist.toLowerCase().includes(q)) ||
+        (p.specs?.origin && p.specs.origin.toLowerCase().includes(q))
       );
     }
 
@@ -1259,6 +1263,18 @@ module.exports = {
 
     if (category && category !== 'all') {
       result = result.filter(p => (p.category || '').toLowerCase() === category.toLowerCase());
+    }
+
+    if (origin && origin !== 'all') {
+      const o = origin.toLowerCase().trim();
+      if (o === 'swiss') result = result.filter(p => /thụy/i.test(p.specs?.origin || ''));
+      else if (o === 'japan') result = result.filter(p => /nhật/i.test(p.specs?.origin || ''));
+    }
+
+    if (strap && strap !== 'all') {
+      const st = strap.toLowerCase().trim();
+      if (st === 'leather') result = result.filter(p => /\bda\b/i.test(p.specs?.strap || ''));
+      else if (st === 'steel') result = result.filter(p => /thép|kim loại/i.test(p.specs?.strap || ''));
     }
 
     if (priceRange && priceRange !== 'all') {
