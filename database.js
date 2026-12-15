@@ -1462,17 +1462,45 @@ module.exports = {
     const shippingCfg = SHIPPING_METHODS[safeShippingKey];
 
     // Gộp các sản phẩm trùng ID để kiểm tra tồn kho chính xác, tránh vượt tồn kho
+    const STRAP_CATALOG_SERVER = {
+      9001: { sku: 'HST-STR-ALLIGATOR', name: 'Dây Da Cá Sấu Pháp', price: 500000 },
+      9002: { sku: 'HST-STR-CALF', name: 'Dây Da Bò Trơn Ý', price: 350000 },
+      9003: { sku: 'HST-STR-SUEDE', name: 'Dây Da Lộn Vintage', price: 380000 },
+      9004: { sku: 'HST-STR-OYSTER', name: 'Dây Thép 3 Mắt Oyster', price: 750000 },
+      9005: { sku: 'HST-STR-JUBILEE', name: 'Dây Thép 5 Mắt Jubilee', price: 850000 },
+      9006: { sku: 'HST-STR-MESH', name: 'Dây Lưới Milanese', price: 620000 },
+      9007: { sku: 'HST-STR-FKM', name: 'Dây Cao Su FKM Sport', price: 420000 },
+      9008: { sku: 'HST-STR-SILICONE', name: 'Dây Silicone Curved-End', price: 320000 },
+      9009: { sku: 'HST-STR-NATO', name: 'Dây Vải NATO Dệt Đôi', price: 250000 }
+    };
+
     const aggregatedMap = new Map();
+    const customStraps = [];
     for (const reqItem of items) {
       const prodId = Number(reqItem.id);
       const rawQty = Number(reqItem.qty);
       if (!Number.isInteger(prodId) || !Number.isInteger(rawQty) || rawQty < 1) {
         return { error: 'Dữ liệu sản phẩm hoặc số lượng đặt hàng không hợp lệ.' };
       }
-      aggregatedMap.set(prodId, (aggregatedMap.get(prodId) || 0) + rawQty);
+      if (STRAP_CATALOG_SERVER[prodId]) {
+        const baseStrap = STRAP_CATALOG_SERVER[prodId];
+        const claspExtra = reqItem.claspType === 'butterfly' ? 150000 : 0;
+        const safeName = String(reqItem.name || baseStrap.name).trim().slice(0, 140);
+        customStraps.push({
+          id: prodId,
+          sku: baseStrap.sku,
+          name: safeName,
+          brand: 'HST WATCH Studio 3D',
+          price: baseStrap.price + claspExtra,
+          image: sanitizeImageUrl(reqItem.image, '/images/hst-emblem.png'),
+          qty: rawQty
+        });
+      } else {
+        aggregatedMap.set(prodId, (aggregatedMap.get(prodId) || 0) + rawQty);
+      }
     }
 
-    const verifiedItems = [];
+    const verifiedItems = [...customStraps];
     for (const [prodId, qty] of aggregatedMap.entries()) {
       const prod = data.products.find(p => p.id === prodId);
       if (!prod) {

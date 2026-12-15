@@ -693,6 +693,15 @@ function createStorefrontApp(options = {}) {
     res.render('zalo', { activePage: 'zalo' });
   });
 
+  // Studio Thay Dây Đồng Hồ 3D (AI) — Tương tác WebGL thời gian thực
+  app.get('/thay-day-dong-ho-3d', (req, res) => {
+    const watches = db.getAll({});
+    res.render('strap-studio-3d', {
+      activePage: 'studio3d',
+      watches
+    });
+  });
+
   // Tách biệt Host Quản trị: truy cập /admin trên cổng khách hàng sẽ bị chặn 403 & chỉ dẫn sang cổng Admin riêng!
   app.get('/admin', (req, res) => {
     db.addAuditLog({
