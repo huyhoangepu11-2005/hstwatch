@@ -1454,7 +1454,10 @@ module.exports = {
     note = '',
     giftWrap = false,
     invoice = null,
-    installmentPlan = null
+    installmentPlan = null,
+    orderIdPrefix = 'ORD',
+    freeShippingOverride = false,
+    source = 'storefront'
   }) => {
     const data = ensureStore();
     const safePaymentMethod = ALLOWED_PAYMENT_METHODS.has(paymentMethod) ? paymentMethod : 'cod';
@@ -1463,12 +1466,17 @@ module.exports = {
 
     // Gộp các sản phẩm trùng ID để kiểm tra tồn kho chính xác, tránh vượt tồn kho
     const STRAP_CATALOG_SERVER = {
-      9001: { sku: 'HST-STR-FKM', name: 'Dây cao su lưu hóa FKM cao cấp (đầu cong)', price: 1850000 },
-      9002: { sku: 'HST-STR-EPSOM', name: 'Dây da bê Pháp / Da Epsom khâu tay', price: 2450000 },
-      9003: { sku: 'HST-STR-ALCANTARA', name: 'Dây da lộn Alcantara nhập khẩu Ý', price: 2650000 },
-      9004: { sku: 'HST-STR-ALLIGATOR', name: 'Dây da cá sấu Pháp (Alligator) khâu tay', price: 3950000 },
-      9005: { sku: 'HST-STR-SOLID316L', name: 'Dây thép 316L / Titanium đúc đặc nguyên khối', price: 4500000 },
-      9006: { sku: 'HST-STR-HIMALAYA', name: 'Dây da cá sấu Bạch Tạng (Himalaya Alligator)', price: 6500000 }
+      9001: { sku: 'HST-STR-FKM', name: 'Dây cao su lưu hóa FKM cao cấp (đầu cong)', price: 1850000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9002: { sku: 'HST-STR-EPSOM', name: 'Dây da bê Pháp / Da Epsom khâu tay', price: 2450000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9003: { sku: 'HST-STR-ALCANTARA', name: 'Dây da lộn Alcantara nhập khẩu Ý', price: 2650000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9004: { sku: 'HST-STR-ALLIGATOR', name: 'Dây da cá sấu Pháp (Alligator) khâu tay', price: 3950000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9005: { sku: 'HST-STR-SOLID316L', name: 'Dây thép 316L / Titanium đúc đặc nguyên khối', price: 4500000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9006: { sku: 'HST-STR-HIMALAYA', name: 'Dây da cá sấu Bạch Tạng (Himalaya Alligator)', price: 6500000, brand: 'HST WATCH Studio 3D', allowClasp: true },
+      9101: { sku: 'HST-GLS-PA01', name: 'Kính Mát Philippe Auguste Polarized Titanium', price: 3250000, brand: 'Philippe Auguste', allowClasp: false },
+      9102: { sku: 'HST-GLS-DD02', name: 'Kính Mát Diamond D Luxury Aviator Gold', price: 2890000, brand: 'Diamond D', allowClasp: false },
+      9103: { sku: 'HST-GLS-JL03', name: 'Kính Mát Jacques Lemans Classic Matte Black', price: 3650000, brand: 'Jacques Lemans', allowClasp: false },
+      9201: { sku: 'HST-PEN-PA01', name: 'Bút Ký Cao Cấp Philippe Auguste Executive Gold', price: 2950000, brand: 'Philippe Auguste', allowClasp: false },
+      9202: { sku: 'HST-PEN-AT02', name: 'Bút Ký Doanh Nhân Atlantic Swiss Heritage', price: 3450000, brand: 'Atlantic', allowClasp: false }
     };
 
     const aggregatedMap = new Map();
@@ -1481,13 +1489,13 @@ module.exports = {
       }
       if (STRAP_CATALOG_SERVER[prodId]) {
         const baseStrap = STRAP_CATALOG_SERVER[prodId];
-        const claspExtra = reqItem.claspType === 'butterfly' ? 650000 : 0;
+        const claspExtra = baseStrap.allowClasp && reqItem.claspType === 'butterfly' ? 650000 : 0;
         const safeName = String(reqItem.name || baseStrap.name).trim().slice(0, 140);
         customStraps.push({
           id: prodId,
           sku: baseStrap.sku,
           name: safeName,
-          brand: 'HST WATCH Studio 3D',
+          brand: baseStrap.brand || 'HST WATCH Studio 3D',
           price: baseStrap.price + claspExtra,
           image: sanitizeImageUrl(reqItem.image, '/images/hst-emblem.png'),
           qty: rawQty
@@ -1520,7 +1528,7 @@ module.exports = {
     const subtotal = verifiedItems.reduce((sum, item) => sum + item.price * item.qty, 0);
     const promoRes = promoCode ? computePromo(promoCode, subtotal) : { valid: false, discount: 0, freeship: false, code: '' };
     const discount = promoRes.valid ? promoRes.discount : 0;
-    const baseShipping = subtotal >= shippingCfg.freeThreshold ? 0 : shippingCfg.fee;
+    const baseShipping = freeShippingOverride || subtotal >= shippingCfg.freeThreshold ? 0 : shippingCfg.fee;
     const shippingFee = promoRes.freeship ? 0 : baseShipping;
     const total = Math.max(0, subtotal - discount + shippingFee);
 
@@ -1556,7 +1564,9 @@ module.exports = {
 
     let orderId;
     do {
-      orderId = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
+      orderId = orderIdPrefix === 'HST'
+        ? 'HST-2026' + Math.floor(1000 + Math.random() * 9000)
+        : 'ORD-' + Math.floor(100000 + Math.random() * 900000);
     } while (data.orders.some(o => o.orderId === orderId));
 
     const now = new Date().toISOString();
@@ -1587,6 +1597,7 @@ module.exports = {
       invoice: cleanInvoice,
       installmentPlan: cleanInstallment,
       note: String(note || '').trim(),
+      source: String(source || 'storefront'),
       status: 'pending',
       createdAt: now,
       statusHistory: [
@@ -2666,8 +2677,8 @@ module.exports = {
   // ========================
   // HOROLOGY CONCIERGE CHATBOT ENGINE
   // ========================
-  answerChatbotQuery: function (rawMessage, sessionKey = 'anonymous') {
-    return watchAdvisor.answerChatbotQuery(rawMessage, this, sessionKey);
+  answerChatbotQuery: function (rawMessage, sessionKey = 'anonymous', pageContext = null) {
+    return watchAdvisor.answerChatbotQuery(rawMessage, this, sessionKey, pageContext);
   },
 
   resetChatbotSession: (sessionKey = 'anonymous') => {

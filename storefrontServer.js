@@ -973,20 +973,107 @@ function createStorefrontApp(options = {}) {
     });
   });
 
-  // Horology Concierge Chatbot API (Nhớ ngữ cảnh theo phiên + Reset)
-  app.post('/api/chatbot', requireAuth, chatRateLimiter, (req, res) => {
+  // HST WATCH AI Concierge Chatbot API (Nhớ ngữ cảnh trang & phiên + Đặt hàng trực tiếp trong Chat + Ghi nhận SĐT)
+  app.post('/api/chatbot', chatRateLimiter, (req, res) => {
     const message = String(req.body?.message || '').trim();
-    if (!message) return res.status(400).json({ success: false, message: 'Vui lòng nhập nội dung câu hỏi!' });
-    if (message.length > 500) return res.status(400).json({ success: false, message: 'Câu hỏi quá dài (tối đa 500 ký tự).' });
-    const sessionKey = req.sessionToken || `user:${req.user.id}`;
-    const answer = db.answerChatbotQuery(message, sessionKey);
+    const pageContext = req.body?.context && typeof req.body.context === 'object' ? req.body.context : null;
+    if (!message && !pageContext?.attachedImageName) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập nội dung câu hỏi!' });
+    }
+    if (message.length > 600) {
+      return res.status(400).json({ success: false, message: 'Câu hỏi quá dài (tối đa 600 ký tự).' });
+    }
+    const sessionKey = req.sessionToken || (req.user ? `user:${req.user.id}` : `guest:${waf.normalizeIp(req)}`);
+    const answer = db.answerChatbotQuery(message || 'Gửi ảnh đồng hồ', sessionKey, pageContext);
     res.json({ success: true, ...answer });
   });
 
-  app.post('/api/chatbot/reset', requireAuth, (req, res) => {
-    const sessionKey = req.sessionToken || `user:${req.user.id}`;
+  app.post('/api/chatbot/reset', (req, res) => {
+    const sessionKey = req.sessionToken || (req.user ? `user:${req.user.id}` : `guest:${waf.normalizeIp(req)}`);
     db.resetChatbotSession(sessionKey);
     res.json({ success: true });
+  });
+
+  // Đặt hàng trực tiếp ngay trong khung chat AI (Đồng bộ CSDL & Bảng Quản lý Đơn hàng Admin)
+  app.post('/api/chatbot/order', chatRateLimiter, (req, res) => {
+    const { customer, items, paymentMethod, note } = req.body || {};
+    const name = String(customer?.name || '').trim();
+    const phone = String(customer?.phone || '').replace(/\s+/g, '');
+    const address = String(customer?.address || '').trim();
+    const email = String(customer?.email || req.user?.email || '').trim();
+
+    if (!name || name.length < 2) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập họ và tên người nhận.' });
+    }
+    if (!/^0[35789]\d{8}$/.test(phone)) {
+      return res.status(400).json({ success: false, message: 'Số điện thoại phải gồm đúng 10 chữ số hợp lệ của Việt Nam (VD: 0901234567).' });
+    }
+    if (!address || address.length < 6) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập địa chỉ nhận hàng chi tiết (Số nhà, Quận/Huyện, Tỉnh/Thành).' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ success: false, message: 'Thiếu thông tin sản phẩm cần đặt.' });
+    }
+
+    const result = db.createOrder({
+      customer: {
+        userId: req.user?.id || null,
+        name,
+        phone,
+        email,
+        city: '',
+        address
+      },
+      items,
+      paymentMethod: paymentMethod === 'bank' ? 'bank' : 'cod',
+      shippingMethod: 'standard',
+      note: String(note || '').trim(),
+      orderIdPrefix: 'HST',
+      freeShippingOverride: true,
+      source: 'ai-concierge'
+    });
+    if (result.error) {
+      return res.status(400).json({ success: false, message: result.error });
+    }
+
+    const { order } = result;
+    db.addAuditLog({
+      actor: req.user?.username || `chat_guest:${phone}`,
+      role: req.user?.role || 'customer',
+      action: 'CREATE_CHAT_ORDER',
+      target: order.orderId,
+      detail: `Đặt hàng trực tiếp qua AI Concierge: ${order.customer.name} (${order.customer.phone}) — Tổng ${order.total.toLocaleString('vi-VN')} ₫`,
+      severity: 'success',
+      ip: waf.normalizeIp(req)
+    });
+    return res.status(201).json({ success: true, orderId: order.orderId, order });
+  });
+
+  // Ghi nhận số điện thoại chuyển Kỹ thuật viên trưởng (khi câu hỏi ngoài kho dữ liệu)
+  app.post('/api/chatbot/lead', chatRateLimiter, (req, res) => {
+    const { name, phone, topic, message } = req.body || {};
+    const cleanPhone = String(phone || '').replace(/\s+/g, '');
+    if (!/^0[35789]\d{8}$/.test(cleanPhone)) {
+      return res.status(400).json({ success: false, message: 'Vui lòng nhập số điện thoại 10 số hợp lệ của Việt Nam (VD: 0365084726).' });
+    }
+    const inquiry = db.addInquiry({
+      name: String(name || req.user?.fullName || 'Khách hàng AI Concierge').trim(),
+      phone: cleanPhone,
+      email: req.user?.email || '',
+      productName: String(topic || 'Yêu cầu Kỹ thuật viên trưởng').trim(),
+      preferredDate: '',
+      message: String(message || topic || 'Chuyển tiếp từ HST WATCH AI Concierge').trim()
+    });
+    db.addAuditLog({
+      actor: req.user?.username || `chat_lead:${cleanPhone}`,
+      role: req.user?.role || 'guest',
+      action: 'CHAT_TECHNICIAN_LEAD',
+      target: String(inquiry.id),
+      detail: `Chuyển tiếp Kỹ thuật viên trưởng cho SĐT ${cleanPhone}: ${inquiry.productName}`,
+      severity: 'info',
+      ip: waf.normalizeIp(req)
+    });
+    return res.status(201).json({ success: true, data: inquiry });
   });
 
   // 404 & Error middleware
