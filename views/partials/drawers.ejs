@@ -376,17 +376,28 @@
   </form>
 </div>
 
-<!-- Floating Horology Concierge Chatbot Widget -->
-<button type="button" id="chatbot-fab" class="chatbot-fab" onclick="toggleChatbot()" aria-label="Mở chuyên viên tư vấn đồng hồ CHRONO">
-  <span class="chatbot-fab-dot"></span>
-  <i class="fa-regular fa-comments"></i>
-  <span class="chatbot-fab-label">Tư vấn đồng hồ</span>
-</button>
+<!-- Cụm công cụ nổi cố định (Góc dưới bên phải — phong cách HSTWATCH) -->
+<div class="dq-floating-actions" aria-label="Công cụ hỗ trợ nhanh">
+  <!-- Nút Zalo (Phía trên) -->
+  <button type="button" class="dq-fab-zalo" onclick="openConsultModal('Tư vấn trực tiếp qua Zalo — Hotline 1900 6868')" aria-label="Liên hệ qua Zalo" title="Chat Zalo tư vấn ngay">
+    <span>Zalo</span>
+  </button>
 
-<section id="chatbot-panel" class="chatbot-panel" aria-label="Chuyên viên tư vấn đồng hồ CHRONO LUXE" aria-hidden="true">
+  <!-- Nút Hỗ trợ Online (Phía dưới) -->
+  <button type="button" id="chatbot-fab" class="dq-fab-support" onclick="toggleChatbot()" aria-label="Mở Chuyên viên Horology HSTWATCH">
+    <span class="dq-fab-support-icon" aria-hidden="true">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1H5.07A7 7 0 0 1 18.93 11H17a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9zm0 17a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2z"></path>
+      </svg>
+    </span>
+    <span class="dq-fab-support-text">HỖ TRỢ ONLINE</span>
+  </button>
+</div>
+
+<section id="chatbot-panel" class="chatbot-panel" aria-label="Chuyên viên tư vấn đồng hồ HSTWATCH • CHRONO LUXE" aria-hidden="true">
   <div class="chatbot-header">
     <div class="chatbot-head-left">
-      <div class="chatbot-avatar">CL</div>
+      <img src="/images/hst-emblem.png" alt="HST WATCH" class="chatbot-avatar-img">
       <div>
         <h4>Chuyên Viên Horology</h4>
         <span class="chatbot-status"><span class="status-online-dot"></span> Trực tuyến • Tư vấn size, bộ máy &amp; đơn hàng</span>
