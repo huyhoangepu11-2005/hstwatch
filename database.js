@@ -1463,15 +1463,12 @@ module.exports = {
 
     // Gộp các sản phẩm trùng ID để kiểm tra tồn kho chính xác, tránh vượt tồn kho
     const STRAP_CATALOG_SERVER = {
-      9001: { sku: 'HST-STR-ALLIGATOR', name: 'Dây Da Cá Sấu Pháp', price: 500000 },
-      9002: { sku: 'HST-STR-CALF', name: 'Dây Da Bò Trơn Ý', price: 350000 },
-      9003: { sku: 'HST-STR-SUEDE', name: 'Dây Da Lộn Vintage', price: 380000 },
-      9004: { sku: 'HST-STR-OYSTER', name: 'Dây Thép 3 Mắt Oyster', price: 750000 },
-      9005: { sku: 'HST-STR-JUBILEE', name: 'Dây Thép 5 Mắt Jubilee', price: 850000 },
-      9006: { sku: 'HST-STR-MESH', name: 'Dây Lưới Milanese', price: 620000 },
-      9007: { sku: 'HST-STR-FKM', name: 'Dây Cao Su FKM Sport', price: 420000 },
-      9008: { sku: 'HST-STR-SILICONE', name: 'Dây Silicone Curved-End', price: 320000 },
-      9009: { sku: 'HST-STR-NATO', name: 'Dây Vải NATO Dệt Đôi', price: 250000 }
+      9001: { sku: 'HST-STR-FKM', name: 'Dây cao su lưu hóa FKM cao cấp (đầu cong)', price: 1850000 },
+      9002: { sku: 'HST-STR-EPSOM', name: 'Dây da bê Pháp / Da Epsom khâu tay', price: 2450000 },
+      9003: { sku: 'HST-STR-ALCANTARA', name: 'Dây da lộn Alcantara nhập khẩu Ý', price: 2650000 },
+      9004: { sku: 'HST-STR-ALLIGATOR', name: 'Dây da cá sấu Pháp (Alligator) khâu tay', price: 3950000 },
+      9005: { sku: 'HST-STR-SOLID316L', name: 'Dây thép 316L / Titanium đúc đặc nguyên khối', price: 4500000 },
+      9006: { sku: 'HST-STR-HIMALAYA', name: 'Dây da cá sấu Bạch Tạng (Himalaya Alligator)', price: 6500000 }
     };
 
     const aggregatedMap = new Map();
@@ -1484,7 +1481,7 @@ module.exports = {
       }
       if (STRAP_CATALOG_SERVER[prodId]) {
         const baseStrap = STRAP_CATALOG_SERVER[prodId];
-        const claspExtra = reqItem.claspType === 'butterfly' ? 150000 : 0;
+        const claspExtra = reqItem.claspType === 'butterfly' ? 650000 : 0;
         const safeName = String(reqItem.name || baseStrap.name).trim().slice(0, 140);
         customStraps.push({
           id: prodId,
