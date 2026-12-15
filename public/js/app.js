@@ -540,7 +540,7 @@ async function openQuickViewById(id) {
           <span class="brand-tag">${escapeHtml(p.brand)}</span>
           <span class="sku-tag">${escapeHtml(p.sku || '')}</span>
         </div>
-        <h3 style="font-family:var(--font-serif); font-size:1.8rem; line-height:1.2; margin-bottom:10px;">${escapeHtml(p.name)}</h3>
+        <h3 style="font-family:var(--font-main); font-size:1.45rem; line-height:1.3; margin-bottom:10px;">${escapeHtml(p.name)}</h3>
         <div class="rating-row" style="margin-bottom:14px;">
           <span class="stars"><i class="fa-solid fa-star"></i> ${p.rating}</span>
           <span>(${p.reviewsCount} đánh giá)</span>
@@ -930,7 +930,7 @@ function showOrderSuccessModal(order) {
 
   body.innerHTML = `
     <div class="success-ring"><i class="fa-solid fa-check"></i></div>
-    <h3 style="font-family:var(--font-display); font-size:1.65rem; margin-bottom:6px;">Đặt Hàng Thành Công!</h3>
+    <h3 style="font-family:var(--font-main); font-size:1.4rem; margin-bottom:6px;">Đặt Hàng Thành Công!</h3>
     <p class="text-muted">Cảm ơn <strong>${escapeHtml(order.customer.name)}</strong> đã tin chọn CHRONO LUXE.</p>
     <div style="margin-top:12px;">
       Mã đơn hàng: <strong class="mono text-accent" style="font-size:1.12rem;">${escapeHtml(order.orderId)}</strong>
@@ -1029,8 +1029,13 @@ function highlightMatch(text, keyword) {
 }
 
 function initLiveSearchAutocomplete() {
-  const input = document.getElementById('catalog-search-input');
-  const dropdown = document.getElementById('live-search-dropdown');
+  bindLiveSearchPair('catalog-search-input', 'live-search-dropdown');
+  bindLiveSearchPair('header-search-input', 'header-live-search-dropdown');
+}
+
+function bindLiveSearchPair(inputId, dropdownId) {
+  const input = document.getElementById(inputId);
+  const dropdown = document.getElementById(dropdownId);
   if (!input || !dropdown) return;
 
   let controller = null;
@@ -1556,4 +1561,140 @@ renderChatMessages();
   );
 
   targets.forEach((el) => observer.observe(el));
+})();
+
+
+// ============================================================
+// ĐĂNG QUANG WATCH UI INTERACTIONS (MEGA MENU, SLIDER, TABS)
+// ============================================================
+(function initDangQuangUI() {
+  // 1. Mega Menu (Hover + Click on DANH MỤC)
+  const catBtn = document.getElementById('dq-cat-btn');
+  const megaMenu = document.getElementById('dq-mega-menu');
+  let megaCloseTimer = null;
+
+  function setMegaOpen(open) {
+    if (!catBtn || !megaMenu) return;
+    clearTimeout(megaCloseTimer);
+    megaMenu.classList.toggle('open', open);
+    catBtn.classList.toggle('active', open);
+    catBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  window.setMegaOpen = setMegaOpen;
+
+  if (catBtn && megaMenu) {
+    const scheduleClose = () => {
+      clearTimeout(megaCloseTimer);
+      megaCloseTimer = setTimeout(() => setMegaOpen(false), 160);
+    };
+
+    catBtn.addEventListener('mouseenter', () => {
+      if (window.innerWidth > 960) setMegaOpen(true);
+    });
+    catBtn.addEventListener('mouseleave', () => {
+      if (window.innerWidth > 960) scheduleClose();
+    });
+    megaMenu.addEventListener('mouseenter', () => {
+      clearTimeout(megaCloseTimer);
+    });
+    megaMenu.addEventListener('mouseleave', () => {
+      if (window.innerWidth > 960) scheduleClose();
+    });
+
+    catBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setMegaOpen(!megaMenu.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!megaMenu.contains(e.target) && !catBtn.contains(e.target)) {
+        setMegaOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMegaOpen(false);
+    });
+  }
+
+  // 2. Account Compact Dropdown
+  const accBtn = document.getElementById('dq-account-btn');
+  const accDropdown = document.getElementById('dq-account-dropdown');
+  if (accBtn && accDropdown) {
+    accBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !accDropdown.classList.contains('open');
+      accDropdown.classList.toggle('open', willOpen);
+      accBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', (e) => {
+      if (!accDropdown.contains(e.target) && !accBtn.contains(e.target)) {
+        accDropdown.classList.remove('open');
+        accBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        accDropdown.classList.remove('open');
+        accBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  // 3. Hero Banner Carousel Slider
+  const slider = document.getElementById('dq-hero-slider');
+  const slides = slider ? Array.from(slider.querySelectorAll('.dq-slide')) : [];
+  const dots = slider ? Array.from(slider.querySelectorAll('.dq-slider-dot')) : [];
+  let slideIdx = 0;
+  let slideTimer = null;
+
+  function renderHeroSlide(nextIdx) {
+    if (!slides.length) return;
+    slideIdx = (nextIdx + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === slideIdx));
+    dots.forEach((d, i) => d.classList.toggle('active', i === slideIdx));
+  }
+
+  function startAutoSlide() {
+    if (slides.length <= 1) return;
+    clearInterval(slideTimer);
+    slideTimer = setInterval(() => renderHeroSlide(slideIdx + 1), 6000);
+  }
+
+  window.moveHeroSlide = (delta) => {
+    renderHeroSlide(slideIdx + delta);
+    startAutoSlide();
+  };
+
+  window.goHeroSlide = (idx) => {
+    renderHeroSlide(idx);
+    startAutoSlide();
+  };
+
+  if (slider && slides.length > 1) {
+    slider.addEventListener('mouseenter', () => clearInterval(slideTimer));
+    slider.addEventListener('mouseleave', () => startAutoSlide());
+    startAutoSlide();
+  }
+
+  // 4. Category Tab Switcher (ĐỒNG HỒ BÁN CHẠY | KÍNH MÁT | DÂY ĐỒNG HỒ)
+  window.selectHomeTab = function selectHomeTab(tabKey, closeMega = false) {
+    if (closeMega && typeof window.setMegaOpen === 'function') {
+      window.setMegaOpen(false);
+    }
+    const btns = document.querySelectorAll('.dq-tab-btn');
+    const panels = document.querySelectorAll('.dq-tab-panel');
+    if (!btns.length) return;
+
+    btns.forEach(btn => {
+      const isMatch = btn.dataset.tab === tabKey;
+      btn.classList.toggle('active', isMatch);
+      btn.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+
+    panels.forEach(panel => {
+      panel.classList.toggle('active', panel.id === `dq-panel-${tabKey}`);
+    });
+  };
 })();
