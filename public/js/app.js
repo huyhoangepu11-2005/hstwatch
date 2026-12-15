@@ -1194,39 +1194,146 @@ function renderRecentlyViewed() {
 }
 
 // ========================
-// INTERACTIVE HOROLOGY CONCIERGE CHATBOT (MULTI-TURN CONTEXT + RICH CARDS)
+// HST WATCH AI CONCIERGE (FULL-STORE CONTEXT + 3D INJECTION + INLINE DIRECT CHECKOUT)
 // ========================
-const CHATBOT_STORAGE_KEY = 'chrono_chatbot_history_v2';
+const CHATBOT_STORAGE_KEY = 'hst_ai_chat_history_v3';
+const CHATBOT_PROFILE_KEY = 'hst_ai_customer_profile_v1';
+const CHATBOT_DRAFT_KEY = 'hst_ai_draft_order_v1';
 let chatHistory = [];
 const chatProductsIndex = {};
+let activePageWatchContext = null;
+
+const HOME_QUICK_CHIPS = [
+  { label: '⌚ Tìm đồng hồ theo tầm giá', query: 'Tìm đồng hồ theo tầm giá' },
+  { label: '🔥 Mẫu bán chạy giảm 20%', query: 'Mẫu bán chạy giảm 20%' },
+  { label: '🧵 Tư vấn thay dây 3D', query: 'Tư vấn thay dây đồng hồ 3D' },
+  { label: '📦 Tra cứu đơn hàng', query: 'Tra cứu đơn hàng' },
+  { label: '🏪 Địa chỉ Showroom', query: 'Địa chỉ Showroom HST WATCH' }
+];
+
+const STUDIO3D_QUICK_CHIPS = [
+  { label: '🛒 Đặt ngay bộ dây đang thử', query: 'Đặt ngay bộ dây đang thử' },
+  { label: '✨ Gợi ý dây hợp mặt này', query: 'Gợi ý dây hợp mặt này' },
+  { label: '📏 Cách đo size ngàm dây', query: 'Cách đo size ngàm dây' }
+];
+
+function getCurrentPageKey() {
+  if (window.__PAGE_CONTEXT__?.currentPage) return window.__PAGE_CONTEXT__.currentPage;
+  if (window.location.pathname.includes('thay-day-dong-ho-3d')) return 'studio3d';
+  if (window.location.pathname.includes('/product/')) return 'product';
+  return 'home';
+}
+
+function getLivePageContext(extra = {}) {
+  const currentPage = getCurrentPageKey();
+  let custom3DStrapConfig = null;
+  if (window.Studio3D && typeof window.Studio3D.getCurrentConfig === 'function') {
+    custom3DStrapConfig = window.Studio3D.getCurrentConfig(false);
+  }
+  const selectedWatch = activePageWatchContext || window.__CURRENT_PRODUCT__ || null;
+  return {
+    currentPage,
+    selectedWatch: selectedWatch ? { id: selectedWatch.id, name: selectedWatch.name, brand: selectedWatch.brand, price: selectedWatch.price } : null,
+    custom3DStrapConfig,
+    ...extra
+  };
+}
+
+function getDefaultQuickChips() {
+  return getCurrentPageKey() === 'studio3d' ? STUDIO3D_QUICK_CHIPS : HOME_QUICK_CHIPS;
+}
+
+function renderQuickChips(customSuggestions = null) {
+  const quickEl = document.getElementById('chatbot-quick-replies');
+  if (!quickEl) return;
+  const list = Array.isArray(customSuggestions) && customSuggestions.length
+    ? customSuggestions.map(s => (typeof s === 'string' ? { label: s, query: s } : s))
+    : getDefaultQuickChips();
+  quickEl.innerHTML = list.map(item =>
+    `<button type="button" data-q="${escapeHtml(item.query)}" onclick="sendChatbotQuick(this.dataset.q)">${escapeHtml(item.label)}</button>`
+  ).join('');
+}
+
+function getSavedCustomerProfile() {
+  const saved = safeParseStorage(CHATBOT_PROFILE_KEY, {});
+  const user = window.__CURRENT_USER__;
+  const defAddr = Array.isArray(user?.addresses)
+    ? (user.addresses.find(a => a.isDefault) || user.addresses[0])
+    : null;
+  return {
+    name: saved.name || defAddr?.recipientName || user?.fullName || '',
+    phone: saved.phone || defAddr?.phone || '',
+    address: saved.address || (defAddr ? [defAddr.addressDetail, defAddr.city].filter(Boolean).join(', ') : ''),
+    note: saved.note || ''
+  };
+}
+
+function saveCustomerProfile(profile) {
+  try {
+    localStorage.setItem(CHATBOT_PROFILE_KEY, JSON.stringify({
+      name: String(profile.name || '').trim(),
+      phone: String(profile.phone || '').trim(),
+      address: String(profile.address || '').trim(),
+      note: String(profile.note || '').trim()
+    }));
+  } catch {}
+}
+
+function formatChatMarkdown(text) {
+  return escapeHtml(String(text || ''))
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+}
 
 function chatTimeNow() {
   return new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 }
 
+function buildCompactHistoryForStorage(list) {
+  return list.slice(-24).map(m => {
+    const copy = { ...m };
+    if (copy.imageDataUrl && copy.imageDataUrl.length > 40000) delete copy.imageDataUrl;
+    if (copy.studio3DContext && copy.studio3DContext.snapshotDataUrl && copy.studio3DContext.snapshotDataUrl.length > 45000) {
+      copy.studio3DContext = { ...copy.studio3DContext, snapshotDataUrl: '/images/hero-swiss-watch.jpg' };
+    }
+    if (copy.checkoutCard && copy.checkoutCard.image && copy.checkoutCard.image.length > 45000) {
+      copy.checkoutCard = { ...copy.checkoutCard, image: '/images/hero-swiss-watch.jpg' };
+    }
+    return copy;
+  });
+}
+
 function loadChatHistory() {
   try {
-    const raw = sessionStorage.getItem(CHATBOT_STORAGE_KEY);
+    const raw = localStorage.getItem(CHATBOT_STORAGE_KEY);
     chatHistory = raw ? JSON.parse(raw) : [];
   } catch {
     chatHistory = [];
   }
   if (!Array.isArray(chatHistory) || chatHistory.length === 0) {
+    const isStudio = getCurrentPageKey() === 'studio3d';
     chatHistory = [{
       id: 'welcome',
       sender: 'bot',
       time: chatTimeNow(),
-      reply: 'Xin chào quý khách! Mình là Chuyên viên Horology tại CHRONO LUXE.\nBạn có thể:\n• Chọn mẫu chuẩn qua chế độ Tư vấn 3 bước\n• Nhắn chu vi cổ tay (VD: "cổ tay 16.5cm") để tính size mặt\n• So sánh 2 mẫu bất kỳ (VD: "so sánh Seiko và Tissot")\n• Hỏi kiến thức bộ máy, kháng nước ATM, bảo dưỡng hoặc tra mã đơn ORD-xxxxxx!',
+      reply: isStudio
+        ? 'Xin chào quý khách! Mình là **Trợ lý VIP HST WATCH** tại Studio Thay Dây 3D.\nMình có thể gợi ý phối dây hợp mặt đồng hồ bạn đang thử, hướng dẫn đo size ngàm 18–24mm hoặc **đặt ngay bộ dây đang phối trực tiếp trong khung chat**!'
+        : 'Xin chào quý khách! Mình là **Trợ lý VIP HST WATCH** trực tuyến 24/7.\nMình hỗ trợ bạn:\n• Chọn đồng hồ theo tầm giá, dịp tặng & chu vi cổ tay\n• Phối & đặt dây đồng hồ thủ công 3D chuẩn size ngàm\n• **Đặt hàng trực tiếp ngay trong khung chat** (COD đồng kiểm / VietQR)\n• Tra cứu đơn hàng & lịch bảo dưỡng Showroom',
       products: [],
       links: []
     }];
   }
+  renderQuickChips();
 }
 
 function saveChatHistory() {
   try {
-    sessionStorage.setItem(CHATBOT_STORAGE_KEY, JSON.stringify(chatHistory.slice(-24)));
-  } catch {}
+    localStorage.setItem(CHATBOT_STORAGE_KEY, JSON.stringify(buildCompactHistoryForStorage(chatHistory)));
+  } catch {
+    try {
+      localStorage.setItem(CHATBOT_STORAGE_KEY, JSON.stringify(buildCompactHistoryForStorage(chatHistory.slice(-10))));
+    } catch {}
+  }
 }
 
 function addChatProductToCart(prodId) {
@@ -1238,6 +1345,251 @@ function addChatProductToCart(prodId) {
   addToCart(prod);
 }
 window.addChatProductToCart = addChatProductToCart;
+
+function startChatDirectOrder(prodId) {
+  const prod = chatProductsIndex[prodId] || window.__PRODUCTS_MAP__?.[prodId];
+  if (!prod) {
+    sendChatbotQuick('Đặt hàng');
+    return;
+  }
+  if (prod.itemType === 'strap' || (Number(prod.id) >= 9001 && Number(prod.id) <= 9006)) {
+    sendChatbotMessage(`Đặt mua ${prod.name}`);
+    return;
+  }
+  const checkoutItem = {
+    id: Number(prod.id),
+    sku: prod.sku || '',
+    name: prod.name,
+    brand: prod.brand || 'HST WATCH',
+    unitPrice: Number(prod.price),
+    qty: 1,
+    image: prod.image || '/images/hst-emblem.png',
+    itemType: prod.itemType || 'watch'
+  };
+  try { localStorage.setItem(CHATBOT_DRAFT_KEY, JSON.stringify(checkoutItem)); } catch {}
+  chatHistory.push({
+    id: `co-${Date.now()}`,
+    sender: 'bot',
+    time: chatTimeNow(),
+    reply: `Mình đã tạo sẵn **Phiếu Đặt Hàng Nhanh** cho **${prod.name}** (Miễn phí giao hàng toàn quốc • Được mở hộp kiểm tra trước khi thanh toán):`,
+    checkoutCard: checkoutItem
+  });
+  saveChatHistory();
+  renderChatMessages();
+}
+window.startChatDirectOrder = startChatDirectOrder;
+
+function start3DContextOrder(msgId) {
+  const msg = chatHistory.find(m => m.id === msgId);
+  const cfg = msg?.studio3DContext || (window.Studio3D?.getCurrentConfig ? window.Studio3D.getCurrentConfig(true) : null);
+  if (!cfg) {
+    sendChatbotQuick('Đặt ngay bộ dây đang thử');
+    return;
+  }
+  const checkoutItem = {
+    id: Number(cfg.strapId || 9004),
+    sku: cfg.strapSku || 'HST-STR-ALLIGATOR',
+    name: cfg.summaryText || `${cfg.strapName} (${cfg.strapColor}) - ${cfg.lugWidth}mm - ${cfg.claspLabel}`,
+    brand: 'HST WATCH Studio 3D',
+    unitPrice: Number(cfg.totalPrice || 3950000),
+    qty: 1,
+    image: cfg.snapshotDataUrl || '/images/hero-swiss-watch.jpg',
+    itemType: 'strap',
+    lugWidth: Number(cfg.lugWidth || 20),
+    color: cfg.strapColor || '',
+    claspType: cfg.claspType === 'butterfly' ? 'butterfly' : 'tang',
+    claspLabel: cfg.claspLabel || 'Khóa xiên đúc 316L'
+  };
+  try { localStorage.setItem(CHATBOT_DRAFT_KEY, JSON.stringify(checkoutItem)); } catch {}
+  chatHistory.push({
+    id: `co3d-${Date.now()}`,
+    sender: 'bot',
+    time: chatTimeNow(),
+    reply: 'Mình đã điền sẵn cấu hình bộ dây 3D của bạn vào **Phiếu Đặt Hàng Nhanh** bên dưới (tặng kèm cây tháo chốt & 2 chốt thông minh Quick-release):',
+    checkoutCard: checkoutItem
+  });
+  saveChatHistory();
+  renderChatMessages();
+}
+window.start3DContextOrder = start3DContextOrder;
+
+function updateInlineOrderQty(msgId, delta) {
+  const msg = chatHistory.find(m => String(m.id) === String(msgId));
+  if (!msg || !msg.checkoutCard || msg.checkoutCompleted) return;
+  const nextQty = Math.max(1, Math.min(10, Number(msg.checkoutCard.qty || 1) + Number(delta || 0)));
+  msg.checkoutCard.qty = nextQty;
+  const qtyEl = document.getElementById(`io-qty-${msgId}`);
+  const totalEl = document.getElementById(`io-total-${msgId}`);
+  const qrAmtEl = document.getElementById(`io-qr-amt-${msgId}`);
+  const sum = Number(msg.checkoutCard.unitPrice || 0) * nextQty;
+  if (qtyEl) qtyEl.textContent = String(nextQty);
+  if (totalEl) totalEl.textContent = formatVND(sum);
+  if (qrAmtEl) qrAmtEl.textContent = formatVND(sum);
+  saveChatHistory();
+}
+window.updateInlineOrderQty = updateInlineOrderQty;
+
+(function bindInlineOrderStepperEvents() {
+  const container = document.getElementById('chatbot-messages');
+  if (!container || container.dataset.stepperBound) return;
+  container.dataset.stepperBound = '1';
+  container.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chat-io-step-btn');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    updateInlineOrderQty(btn.dataset.ioMsgId, Number(btn.dataset.ioDelta || 0));
+  });
+})();
+
+function toggleInlineOrderPayment(msgId, method) {
+  const qrBox = document.getElementById(`io-qr-${msgId}`);
+  if (qrBox) qrBox.classList.toggle('active', method === 'bank');
+}
+window.toggleInlineOrderPayment = toggleInlineOrderPayment;
+
+async function submitInlineChatOrder(event, msgId) {
+  event.preventDefault();
+  const msg = chatHistory.find(m => m.id === msgId);
+  if (!msg || !msg.checkoutCard) return;
+
+  const form = event.target;
+  const name = form.querySelector('[name="ioName"]')?.value.trim() || '';
+  const phone = (form.querySelector('[name="ioPhone"]')?.value || '').replace(/\s+/g, '');
+  const address = form.querySelector('[name="ioAddress"]')?.value.trim() || '';
+  const note = form.querySelector('[name="ioNote"]')?.value.trim() || '';
+  const paymentMethod = form.querySelector('[name="ioPay"]:checked')?.value || 'cod';
+  const errEl = document.getElementById(`io-err-${msgId}`);
+  const submitBtn = form.querySelector('.chat-io-submit');
+
+  const showErr = (text) => {
+    if (errEl) {
+      errEl.textContent = text;
+      errEl.classList.add('active');
+    }
+  };
+
+  if (errEl) errEl.classList.remove('active');
+  if (name.length < 2) return showErr('Vui lòng nhập họ và tên người nhận.');
+  if (!/^0[35789]\d{8}$/.test(phone)) return showErr('Số điện thoại phải gồm đúng 10 chữ số hợp lệ của Việt Nam (VD: 0901234567).');
+  if (address.length < 6) return showErr('Vui lòng nhập đầy đủ địa chỉ nhận hàng (Số nhà, Quận/Huyện, Tỉnh/Thành).');
+
+  saveCustomerProfile({ name, phone, address, note });
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'ĐANG XÁC NHẬN ĐƠN...';
+  }
+
+  try {
+    const co = msg.checkoutCard;
+    const res = await fetch('/api/chatbot/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customer: { name, phone, address },
+        items: [{
+          id: Number(co.id),
+          name: co.name,
+          qty: Number(co.qty || 1),
+          image: co.image && !co.image.startsWith('data:') ? co.image : '/images/hst-emblem.png',
+          claspType: co.claspType || 'tang'
+        }],
+        paymentMethod,
+        note
+      })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+      showErr(data.message || 'Không thể đặt đơn lúc này, vui lòng thử lại.');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'XÁC NHẬN ĐẶT HÀNG NGAY';
+      }
+      return;
+    }
+
+    msg.checkoutCompleted = true;
+    try { localStorage.removeItem(CHATBOT_DRAFT_KEY); } catch {}
+    // Đồng bộ giỏ hàng cục bộ để người dùng thấy trạng thái rõ ràng
+    if (typeof renderCart === 'function') renderCart();
+
+    const order = data.order;
+    chatHistory.push({
+      id: `rcpt-${Date.now()}`,
+      sender: 'bot',
+      time: chatTimeNow(),
+      reply: `Chúc mừng **${order.customer.name}**! Đơn hàng của bạn đã được ghi nhận trực tiếp vào hệ thống **HST WATCH**:`,
+      eReceipt: {
+        orderId: order.orderId,
+        itemName: co.name,
+        qty: Number(co.qty || 1),
+        total: order.total,
+        customerName: order.customer.name,
+        phone: order.customer.phone,
+        address: order.customer.address,
+        paymentLabel: paymentMethod === 'bank' ? 'Chuyển khoản VietQR / Thẻ' : 'COD — Đồng kiểm khi nhận hàng'
+      }
+    });
+    saveChatHistory();
+    renderChatMessages();
+    showToast(`Đặt hàng thành công! Mã đơn #${order.orderId}`, 'success');
+  } catch {
+    showErr('Lỗi kết nối máy chủ. Vui lòng thử lại hoặc gọi Hotline 1800 6005.');
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'XÁC NHẬN ĐẶT HÀNG NGAY';
+    }
+  }
+}
+window.submitInlineChatOrder = submitInlineChatOrder;
+
+async function submitChatTechnicianLead(event, msgId) {
+  event.preventDefault();
+  const msg = chatHistory.find(m => m.id === msgId);
+  const form = event.target;
+  const phone = (form.querySelector('input[name="leadPhone"]')?.value || '').replace(/\s+/g, '');
+  if (!/^0[35789]\d{8}$/.test(phone)) {
+    showToast('Vui lòng nhập số điện thoại 10 số hợp lệ (VD: 0365084726).', 'error');
+    return;
+  }
+  const btn = form.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  try {
+    const res = await fetch('/api/chatbot/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone,
+        topic: msg?.leadCaptureCard?.topic || 'Hỗ trợ kỹ thuật chuyên sâu'
+      })
+    });
+    const data = await res.json();
+    if (data.success) {
+      if (msg) msg.leadSubmitted = phone;
+      chatHistory.push({
+        id: `leadok-${Date.now()}`,
+        sender: 'bot',
+        time: chatTimeNow(),
+        reply: `Đã ghi nhận số **${phone}**! Kỹ thuật viên trưởng **HST WATCH** sẽ gọi lại tư vấn trực tiếp cho bạn trong vòng 5–10 phút.`
+      });
+      saveChatHistory();
+      renderChatMessages();
+    } else {
+      showToast(data.message || 'Không gửi được số điện thoại.', 'error');
+      if (btn) btn.disabled = false;
+    }
+  } catch {
+    showToast('Không thể kết nối máy chủ.', 'error');
+    if (btn) btn.disabled = false;
+  }
+}
+window.submitChatTechnicianLead = submitChatTechnicianLead;
+
+function copyChatOrderCode(code) {
+  navigator.clipboard?.writeText(code).catch(() => {});
+  showToast(`Đã sao chép mã đơn hàng ${code}!`, 'success');
+}
+window.copyChatOrderCode = copyChatOrderCode;
 
 function copyChatPromoCode(code) {
   navigator.clipboard?.writeText(code).catch(() => {});
@@ -1251,45 +1603,234 @@ function voteChatFeedback(msgId, vote) {
   target.feedback = vote;
   saveChatHistory();
   renderChatMessages();
-  showToast(vote === 'up' ? 'Cảm ơn phản hồi của bạn!' : 'Cảm ơn góp ý! Bạn có thể nhắn gặp chuyên gia tại Boutique bất kỳ lúc nào.', 'info');
+  showToast(vote === 'up' ? 'Cảm ơn phản hồi của bạn!' : 'Cảm ơn góp ý! Bạn có thể nhắn để gặp Chuyên viên VIP bất kỳ lúc nào.', 'info');
 }
 window.voteChatFeedback = voteChatFeedback;
+
+function renderMiniVietQrSvg() {
+  return `<svg class="chat-io-vietqr-svg" viewBox="0 0 33 33" xmlns="http://www.w3.org/2000/svg" aria-label="Mã VietQR HST WATCH">
+    <rect width="33" height="33" fill="#fff"/>
+    <path fill="#0D0D0D" d="M2,2h7v7H2zM3,3v5h5V3zM4,4h3v3H4z M24,2h7v7h-7zM25,3v5h5V3zM26,4h3v3h-3z M2,24h7v7H2zM3,25v5h5v-5zM4,26h3v3H4z M11,2h2v2h-2zM15,2h3v2h-3zM20,2h2v3h-2zM11,6h4v2h-4zM17,5h2v4h-2zM11,10h2v3h-2zM15,11h5v2h-5zM22,11h3v2h-3zM27,11h4v2h-4zM2,11h4v2H2zM8,12h2v4H8zM3,15h3v3H3zM12,15h4v4h-4zM18,15h3v2h-3zM23,15h4v3h-4zM29,15h2v4h-2zM2,20h5v2H2zM10,20h3v3h-3zM15,20h5v2h-5zM22,20h3v4h-3zM27,21h4v2h-4zM11,25h3v2h-3zM16,24h4v3h-4zM12,29h5v2h-5zM19,28h3v3h-3zM24,26h3v5h-3zM29,25h2v6h-2z"/>
+  </svg>`;
+}
 
 function renderChatMessages() {
   const container = document.getElementById('chatbot-messages');
   if (!container) return;
+  const savedProf = getSavedCustomerProfile();
 
   container.innerHTML = chatHistory.map(msg => {
     if (msg.sender === 'user') {
+      const imgHtml = msg.imageDataUrl
+        ? `<img src="${escapeHtml(msg.imageDataUrl)}" alt="Ảnh đồng hồ khách gửi" class="chat-user-img-preview">`
+        : '';
       return `
         <div class="chat-msg chat-msg-user">
-          <div class="chat-bubble">${escapeHtml(msg.text)}</div>
+          <div class="chat-bubble">${imgHtml}${escapeHtml(msg.text)}</div>
           <span class="chat-time">${escapeHtml(msg.time || '')}</span>
         </div>
       `;
     }
 
-    // Index products for instant Add-to-Cart inside chat
     if (Array.isArray(msg.products)) {
       msg.products.forEach(p => { chatProductsIndex[p.id] = p; });
     }
 
+    // 1. 3D Studio Injected Context Card
+    const ctx3dHtml = msg.studio3DContext
+      ? (() => {
+          const c = msg.studio3DContext;
+          return `
+            <div class="chat-3d-ctx-card">
+              <div class="chat-3d-ctx-top">
+                <img src="${escapeHtml(c.snapshotDataUrl || '/images/hero-swiss-watch.jpg')}" alt="Mô hình 3D đang thử" class="chat-3d-ctx-thumb" onerror="handleImgError(this)">
+                <div class="chat-3d-ctx-info">
+                  <span class="chat-3d-ctx-tag">✨ CẤU HÌNH STUDIO 3D</span>
+                  <div class="chat-3d-ctx-title">${escapeHtml(c.strapName || c.summaryText)}</div>
+                  <div class="chat-3d-ctx-meta">${escapeHtml(c.strapColor || '')} • Size ${Number(c.lugWidth || 20)}mm • ${escapeHtml(c.claspLabel || '')}</div>
+                  <div class="chat-3d-ctx-price">${formatVND(c.totalPrice || 0)}</div>
+                </div>
+              </div>
+              <button type="button" class="chat-3d-ctx-cta" onclick="start3DContextOrder('${escapeHtml(msg.id)}')">
+                🛒 Đặt ngay bộ dây 3D này
+              </button>
+            </div>
+          `;
+        })()
+      : '';
+
+    // 2. Horizontal Interactive Product Carousel
     const productsHtml = Array.isArray(msg.products) && msg.products.length
-      ? `<div class="chat-products-list">${msg.products.map(p => `
-          <div class="chat-prod-card">
-            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="handleImgError(this)">
-            <div class="chat-prod-meta">
-              ${p.matchScore ? `<span class="chat-match-badge">Phù hợp ${Number(p.matchScore)}%</span>` : ''}
-              <div class="chat-prod-name">${escapeHtml(p.name)}</div>
-              <div class="chat-prod-spec mono">${escapeHtml([p.caseSize, p.waterResist, p.powerReserve].filter(Boolean).join(' • '))}</div>
-              <div class="chat-prod-price">${formatVND(p.price)}</div>
-              <div class="chat-prod-actions">
-                <a href="/product/${Number(p.id)}" class="chat-mini-btn">Chi tiết</a>
-                <button type="button" class="chat-mini-btn primary" onclick="addChatProductToCart(${Number(p.id)})">+ Giỏ</button>
+      ? `<div class="chat-prod-carousel">${msg.products.map(p => `
+          <div class="chat-carousel-card">
+            <div class="chat-carousel-media">
+              <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" onerror="handleImgError(this)">
+              ${p.matchScore ? `<span class="chat-carousel-badge">Hợp ${Number(p.matchScore)}%</span>` : (p.badge ? `<span class="chat-carousel-badge">${escapeHtml(p.badge)}</span>` : '')}
+              ${p.discountPct > 0 ? `<span class="chat-carousel-disc">-${Number(p.discountPct)}%</span>` : ''}
+            </div>
+            <div class="chat-carousel-body">
+              <div class="chat-carousel-name">${escapeHtml(p.name)}</div>
+              <div class="chat-carousel-spec">${escapeHtml(p.specLine || [p.caseSize, p.movement].filter(Boolean).join(' • '))}</div>
+              <div class="chat-carousel-price">${formatVND(p.price)}</div>
+              <div class="chat-carousel-actions">
+                <a href="${escapeHtml(p.href || `/product/${Number(p.id)}`)}" class="chat-card-btn-view">Xem</a>
+                <button type="button" class="chat-card-btn-buy" onclick="startChatDirectOrder(${Number(p.id)})">
+                  🛒 Đặt mua
+                </button>
               </div>
             </div>
           </div>
         `).join('')}</div>`
+      : '';
+
+    // 3. Variant Quick-Picker Chips (Step 2 Direct Checkout)
+    const variantHtml = msg.variantPrompt && Array.isArray(msg.variantPrompt.options)
+      ? `<div class="chat-variant-box">
+          <div class="chat-variant-label">${escapeHtml(msg.variantPrompt.label || 'Chọn nhanh tùy chọn:')}</div>
+          <div class="chat-variant-chips">
+            ${msg.variantPrompt.options.map(opt => `
+              <button type="button" class="chat-variant-chip" data-q="${escapeHtml(opt.value)}" onclick="sendChatbotQuick(this.dataset.q)">
+                ${escapeHtml(opt.label)}
+              </button>
+            `).join('')}
+          </div>
+        </div>`
+      : '';
+
+    // 4. Inline Interactive Checkout Card (Step 3 Direct Checkout)
+    const checkoutHtml = msg.checkoutCard
+      ? (() => {
+          const co = msg.checkoutCard;
+          const qty = Number(co.qty || 1);
+          const lineTotal = Number(co.unitPrice || 0) * qty;
+          if (msg.checkoutCompleted) {
+            return `
+              <div class="chat-inline-order" style="border-color:#16A34A;">
+                <div class="chat-io-head" style="background:#166534; color:#FFFFFF;">
+                  <span>✓ ĐÃ HOÀN TẤT ĐẶT ĐƠN</span>
+                  <span>${formatVND(lineTotal)}</span>
+                </div>
+                <div class="chat-io-item">
+                  <img src="${escapeHtml(co.image)}" alt="${escapeHtml(co.name)}" onerror="handleImgError(this)">
+                  <div class="chat-io-item-info">
+                    <div class="chat-io-item-name">${escapeHtml(co.name)} × ${qty}</div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="chat-inline-order" id="inline-order-${escapeHtml(msg.id)}">
+              <div class="chat-io-head">
+                <span><i class="fa-solid fa-bag-shopping"></i> PHIẾU ĐẶT HÀNG NHANH</span>
+                <span>FREE SHIP</span>
+              </div>
+              <div class="chat-io-item">
+                <img src="${escapeHtml(co.image)}" alt="${escapeHtml(co.name)}" onerror="handleImgError(this)">
+                <div class="chat-io-item-info">
+                  <div class="chat-io-item-name">${escapeHtml(co.name)}</div>
+                  <div class="chat-io-qty-row">
+                    <div class="chat-io-stepper">
+                      <button type="button" class="chat-io-step-btn" data-io-msg-id="${escapeHtml(msg.id)}" data-io-delta="-1" aria-label="Giảm số lượng">−</button>
+                      <span id="io-qty-${escapeHtml(msg.id)}" class="chat-io-qty-val">${qty}</span>
+                      <button type="button" class="chat-io-step-btn" data-io-msg-id="${escapeHtml(msg.id)}" data-io-delta="1" aria-label="Tăng số lượng">+</button>
+                    </div>
+                    <div class="chat-io-total">
+                      <strong id="io-total-${escapeHtml(msg.id)}">${formatVND(lineTotal)}</strong>
+                      <small>✓ Miễn phí vận chuyển</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <form class="chat-io-form" onsubmit="submitInlineChatOrder(event, '${escapeHtml(msg.id)}')">
+                <div class="chat-io-field">
+                  <input type="text" name="ioName" required value="${escapeHtml(savedProf.name)}" placeholder="Họ và tên người nhận *">
+                </div>
+                <div class="chat-io-field">
+                  <input type="tel" name="ioPhone" required value="${escapeHtml(savedProf.phone)}" placeholder="Số điện thoại liên hệ (10 số) *">
+                </div>
+                <div class="chat-io-field">
+                  <input type="text" name="ioAddress" required value="${escapeHtml(savedProf.address)}" placeholder="Địa chỉ nhận hàng chi tiết (Số nhà, Quận, Tỉnh) *">
+                </div>
+                <div class="chat-io-field">
+                  <input type="text" name="ioNote" value="${escapeHtml(savedProf.note)}" placeholder="Ghi chú (VD: Khắc tên, giao giờ hành chính, cắt mắt 16.5cm...)">
+                </div>
+                <div class="chat-io-pay-group">
+                  <label class="chat-io-radio">
+                    <input type="radio" name="ioPay" value="cod" checked onchange="toggleInlineOrderPayment('${escapeHtml(msg.id)}', 'cod')">
+                    <span><strong>COD — Thanh toán khi nhận hàng</strong> (Được mở hộp kiểm tra trước)</span>
+                  </label>
+                  <label class="chat-io-radio">
+                    <input type="radio" name="ioPay" value="bank" onchange="toggleInlineOrderPayment('${escapeHtml(msg.id)}', 'bank')">
+                    <span><strong>Chuyển khoản QR / Thẻ tín dụng</strong> (Hiện mã VietQR tự động)</span>
+                  </label>
+                </div>
+                <div class="chat-io-vietqr" id="io-qr-${escapeHtml(msg.id)}">
+                  <div class="chat-io-vietqr-box">
+                    ${renderMiniVietQrSvg()}
+                    <div>
+                      <div style="color:#F5C518; font-weight:800;">VIETQR • TECHCOMBANK</div>
+                      <div>STK: <strong class="mono">1903 8868 8888</strong></div>
+                      <div>Chủ TK: <strong>HST WATCH VN</strong></div>
+                      <div>Số tiền: <strong id="io-qr-amt-${escapeHtml(msg.id)}" style="color:#F5C518;">${formatVND(lineTotal)}</strong></div>
+                      <div style="color:#D4D4D8;">ND: <span class="mono">HSTWATCH + SĐT</span></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="chat-io-error" id="io-err-${escapeHtml(msg.id)}"></div>
+                <button type="submit" class="chat-io-submit">XÁC NHẬN ĐẶT HÀNG NGAY</button>
+              </form>
+            </div>
+          `;
+        })()
+      : '';
+
+    // 5. Electronic Receipt Card (Step 4 Direct Checkout)
+    const eReceiptHtml = msg.eReceipt
+      ? (() => {
+          const r = msg.eReceipt;
+          return `
+            <div class="chat-ereceipt-card">
+              <div class="chat-ereceipt-head">
+                <div>
+                  <div style="font-size:10px; color:#86EFAC; font-weight:700; text-transform:uppercase;">Phiếu Xác Nhận Đơn Hàng Điện Tử</div>
+                  <div class="chat-ereceipt-code">#${escapeHtml(r.orderId)}</div>
+                </div>
+                <button type="button" class="chat-ereceipt-copy" data-code="${escapeHtml(r.orderId)}" onclick="copyChatOrderCode(this.dataset.code)">
+                  <i class="fa-regular fa-copy"></i> Copy
+                </button>
+              </div>
+              <div class="chat-ereceipt-body">
+                <div class="chat-ereceipt-row"><span>Sản phẩm:</span><strong>${escapeHtml(r.itemName)} (×${Number(r.qty || 1)})</strong></div>
+                <div class="chat-ereceipt-row"><span>Tổng tiền:</span><strong style="color:#E60000;">${formatVND(r.total)}</strong></div>
+                <div class="chat-ereceipt-row"><span>Người nhận:</span><strong>${escapeHtml(r.customerName)} • ${escapeHtml(r.phone)}</strong></div>
+                <div class="chat-ereceipt-row"><span>Địa chỉ:</span><strong>${escapeHtml(r.address)}</strong></div>
+                <div class="chat-ereceipt-row"><span>Thanh toán:</span><strong>${escapeHtml(r.paymentLabel)}</strong></div>
+                <div class="chat-ereceipt-status">
+                  ● Đang chờ xác nhận • Chuyên viên VIP sẽ gọi xác nhận trong 5 phút.
+                </div>
+              </div>
+              <div class="chat-ereceipt-actions">
+                <a href="/orders?q=${encodeURIComponent(r.orderId)}" class="chat-ereceipt-btn gold">Theo dõi đơn</a>
+                <button type="button" class="chat-ereceipt-btn" onclick="toggleChatbot(false)">Tiếp tục mua</button>
+                <a href="/zalo" target="_blank" rel="noopener" class="chat-ereceipt-btn">Zalo VIP</a>
+              </div>
+            </div>
+          `;
+        })()
+      : '';
+
+    // 6. Technician Lead Capture Card (Out-of-scope questions)
+    const leadHtml = msg.leadCaptureCard
+      ? (msg.leadSubmitted
+          ? `<div class="chat-lead-card" style="background:#F0FDF4; border-color:#86EFAC;"><p style="margin:0; color:#166534;">✓ Đã chuyển số <strong>${escapeHtml(msg.leadSubmitted)}</strong> cho Kỹ thuật viên trưởng HST WATCH.</p></div>`
+          : `<div class="chat-lead-card">
+              <p>${escapeHtml(msg.leadCaptureCard.prompt)}</p>
+              <form class="chat-lead-row" onsubmit="submitChatTechnicianLead(event, '${escapeHtml(msg.id)}')">
+                <input type="tel" name="leadPhone" required value="${escapeHtml(savedProf.phone)}" placeholder="Nhập SĐT (VD: 0365084726)">
+                <button type="submit">Gọi lại ngay</button>
+              </form>
+            </div>`)
       : '';
 
     const comparisonHtml = msg.comparison && Array.isArray(msg.comparison.rows)
@@ -1328,7 +1869,7 @@ function renderChatMessages() {
             <div class="chat-order-card">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <strong class="mono">${escapeHtml(msg.orderCard.orderId)}</strong>
-                <strong>${formatVND(msg.orderCard.total)}</strong>
+                <strong style="color:#E60000;">${formatVND(msg.orderCard.total)}</strong>
               </div>
               <div class="text-muted" style="font-size:0.74rem;">${escapeHtml(msg.orderCard.customerName)} • ${msg.orderCard.itemCount} sản phẩm</div>
               ${msg.orderCard.status === 'cancelled'
@@ -1362,7 +1903,7 @@ function renderChatMessages() {
         `).join('')}</div>`
       : '';
 
-    const feedbackHtml = msg.id && msg.id !== 'welcome'
+    const feedbackHtml = msg.id && msg.id !== 'welcome' && !msg.checkoutCard && !msg.eReceipt
       ? `<div class="chat-feedback-row">
           <span>Hữu ích?</span>
           <button type="button" class="chat-fb-btn ${msg.feedback === 'up' ? 'voted' : ''}" onclick="voteChatFeedback('${escapeHtml(msg.id)}','up')" aria-label="Hữu ích"><i class="fa-regular fa-thumbs-up"></i></button>
@@ -1373,8 +1914,13 @@ function renderChatMessages() {
     return `
       <div class="chat-msg chat-msg-bot">
         <div class="chat-bubble">
-          <div style="white-space:pre-line;">${escapeHtml(msg.reply)}</div>
+          <div style="white-space:pre-line;">${formatChatMarkdown(msg.reply)}</div>
+          ${ctx3dHtml}
           ${productsHtml}
+          ${variantHtml}
+          ${checkoutHtml}
+          ${eReceiptHtml}
+          ${leadHtml}
           ${comparisonHtml}
           ${orderCardHtml}
           ${promosHtml}
@@ -1397,6 +1943,7 @@ function toggleChatbot(forceState) {
   panel.classList.toggle('active', shouldOpen);
   panel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
   if (shouldOpen) {
+    renderQuickChips();
     renderChatMessages();
     setTimeout(() => document.getElementById('chatbot-input')?.focus(), 180);
   }
@@ -1409,39 +1956,131 @@ function openWatchAdvisorWizard() {
 }
 window.openWatchAdvisorWizard = openWatchAdvisorWizard;
 
+function openProductAIConsult(product) {
+  if (!product || !product.id) {
+    toggleChatbot(true);
+    return;
+  }
+  activePageWatchContext = product;
+  chatProductsIndex[product.id] = product;
+  toggleChatbot(true);
+  const specLine = [product.specs?.caseSize, product.specs?.movement, product.specs?.waterResist].filter(Boolean).join(' • ');
+  chatHistory.push({
+    id: `pctx-${Date.now()}`,
+    sender: 'bot',
+    time: chatTimeNow(),
+    reply: `Bạn đang quan tâm đến **${product.name}** (${formatVND(product.price)}). Bạn muốn mình tư vấn size cổ tay, tính trả góp 0%, phối dây da 3D hay **đặt mua ngay mẫu này** trong khung chat?`,
+    products: [{
+      id: product.id,
+      sku: product.sku || '',
+      name: product.name,
+      brand: product.brand || 'HST WATCH',
+      badge: product.badge || '',
+      discountPct: product.originalPrice > product.price ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100) : 0,
+      price: product.price,
+      image: product.image,
+      specLine,
+      itemType: 'watch',
+      href: `/product/${product.id}`
+    }]
+  });
+  saveChatHistory();
+  renderQuickChips([
+    { label: '🛒 Đặt mua mẫu này ngay', query: `Đặt mua ${product.name}` },
+    { label: '💳 Tính trả góp 0%', query: `Tính trả góp 0% ${product.name}` },
+    { label: '📏 Tư vấn size cổ tay', query: 'Tư vấn size cổ tay' },
+    { label: '🧵 Phối dây da 3D', query: 'Tư vấn thay dây đồng hồ 3D' }
+  ]);
+  renderChatMessages();
+}
+window.openProductAIConsult = openProductAIConsult;
+
+function open3DStrapAIConsult(config3D) {
+  toggleChatbot(true);
+  renderQuickChips(STUDIO3D_QUICK_CHIPS);
+  const lug = Number(config3D?.lugWidth || 20);
+  const isButterfly = config3D?.claspType === 'butterfly';
+  const advice = `Mình đã nhận ngay mẫu dây 3D bạn đang phối cho **${config3D?.watchLabel || 'đồng hồ của bạn'}**!\n• Hãy kiểm tra đúng khoảng cách giữa 2 càng vỏ là **${lug}mm** để chốt thông minh Quick-release lắp khớp trong 30 giây.\n• ${isButterfly ? 'Khóa bướm chống gập thép 316L bạn chọn sẽ giúp giữ form dây da bền gấp 3 lần và tháo đeo cực sang!' : 'Gợi ý VIP: Nâng cấp thêm Khóa bướm chống gập (+650.000đ) giúp bảo vệ dây da không bị gãy nếp và bền gấp 3 lần.'}\n\nBạn có thể bấm nút vàng bên dưới để chốt đơn ngay trong khung chat!`;
+  chatHistory.push({
+    id: `s3d-${Date.now()}`,
+    sender: 'bot',
+    time: chatTimeNow(),
+    reply: advice,
+    studio3DContext: config3D
+  });
+  saveChatHistory();
+  renderChatMessages();
+}
+window.open3DStrapAIConsult = open3DStrapAIConsult;
+
 async function resetChatbot() {
-  sessionStorage.removeItem(CHATBOT_STORAGE_KEY);
+  localStorage.removeItem(CHATBOT_STORAGE_KEY);
+  localStorage.removeItem(CHATBOT_DRAFT_KEY);
   try { await fetch('/api/chatbot/reset', { method: 'POST' }); } catch {}
   loadChatHistory();
   renderChatMessages();
 }
 window.resetChatbot = resetChatbot;
 
-async function sendChatbotMessage(text) {
-  const clean = String(text || '').trim();
-  if (!clean) return;
+function handleChatbotImageUpload(event) {
+  const input = event.target;
+  const file = input?.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 240;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const c = document.createElement('canvas');
+      c.width = Math.max(60, Math.round((img.width || 200) * scale));
+      c.height = Math.max(60, Math.round((img.height || 200) * scale));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const compactUrl = c.toDataURL('image/jpeg', 0.78);
+      if (input) input.value = '';
+      sendChatbotMessage('Nhờ AI nhận diện mẫu đồng hồ này và gợi ý dây phù hợp', {
+        attachedImageName: file.name,
+        imageDataUrl: compactUrl
+      });
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+window.handleChatbotImageUpload = handleChatbotImageUpload;
 
-  chatHistory.push({ id: `u-${Date.now()}`, sender: 'user', text: clean, time: chatTimeNow() });
+async function sendChatbotMessage(text, attachment = null) {
+  const clean = String(text || '').trim();
+  if (!clean && !attachment) return;
+
+  chatHistory.push({
+    id: `u-${Date.now()}`,
+    sender: 'user',
+    text: clean || 'Gửi ảnh đồng hồ nhờ tư vấn',
+    imageDataUrl: attachment?.imageDataUrl || '',
+    time: chatTimeNow()
+  });
   saveChatHistory();
   renderChatMessages();
 
   const container = document.getElementById('chatbot-messages');
   const typing = document.createElement('div');
   typing.className = 'chat-msg chat-msg-bot';
-  typing.innerHTML = '<div class="chat-bubble text-muted"><i class="fa-solid fa-ellipsis fa-fade"></i> Chuyên viên đang tra cứu dữ liệu đồng hồ...</div>';
+  typing.innerHTML = '<div class="chat-bubble text-muted"><i class="fa-solid fa-ellipsis fa-fade"></i> Trợ lý VIP HST WATCH đang tra cứu dữ liệu...</div>';
   container?.appendChild(typing);
   if (container) container.scrollTop = container.scrollHeight;
 
   try {
+    const context = getLivePageContext(attachment?.attachedImageName ? { attachedImageName: attachment.attachedImageName } : {});
     const res = await fetch('/api/chatbot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: clean })
+      body: JSON.stringify({ message: clean, context })
     });
     const data = await res.json();
     typing.remove();
     if (!data.success) {
-      chatHistory.push({ id: `b-${Date.now()}`, sender: 'bot', time: chatTimeNow(), reply: data.message || 'Xin lỗi, mình chưa xử lý được câu hỏi này.' });
+      chatHistory.push({ id: `b-${Date.now()}`, sender: 'bot', time: chatTimeNow(), reply: data.message || 'Xin lỗi, mình chưa xử lý được yêu cầu này.' });
     } else {
       chatHistory.push({
         id: `b-${Date.now()}`,
@@ -1449,6 +2088,9 @@ async function sendChatbotMessage(text) {
         time: chatTimeNow(),
         reply: data.reply,
         products: data.products || [],
+        variantPrompt: data.variantPrompt || null,
+        checkoutCard: data.checkoutCard || null,
+        leadCaptureCard: data.leadCaptureCard || null,
         comparison: data.comparison || null,
         orderCard: data.orderCard || null,
         promos: data.promos || [],
@@ -1456,19 +2098,14 @@ async function sendChatbotMessage(text) {
         links: data.links || []
       });
       if (Array.isArray(data.suggestions) && data.suggestions.length) {
-        const quickEl = document.getElementById('chatbot-quick-replies');
-        if (quickEl) {
-          quickEl.innerHTML = data.suggestions.map(s =>
-            `<button type="button" data-q="${escapeHtml(s)}" onclick="sendChatbotQuick(this.dataset.q)">${escapeHtml(s)}</button>`
-          ).join('');
-        }
+        renderQuickChips(data.suggestions);
       }
     }
     saveChatHistory();
     renderChatMessages();
   } catch {
     typing.remove();
-    chatHistory.push({ id: `b-${Date.now()}`, sender: 'bot', time: chatTimeNow(), reply: 'Không thể kết nối máy chủ tư vấn lúc này. Vui lòng gọi Hotline 1900 6868.' });
+    chatHistory.push({ id: `b-${Date.now()}`, sender: 'bot', time: chatTimeNow(), reply: 'Không thể kết nối máy chủ tư vấn lúc này. Vui lòng gọi Hotline 1800 6005 / 1900 6868.' });
     renderChatMessages();
   }
 }

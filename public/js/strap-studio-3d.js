@@ -2108,14 +2108,63 @@
       emblem.src = '/images/hst-emblem.png';
     },
 
+    getCurrentConfig(includeSnapshot = false) {
+      const model = STRAP_MODELS.find(m => m.id === state.strapId) || STRAP_MODELS[0];
+      const allColors = [...STRAP_COLORS_SOFT, ...STRAP_COLORS_HIMALAYA, ...STRAP_COLORS_METAL];
+      const colorObj = allColors.find(c => c.key === state.strapColorKey) || allColors[0];
+      const claspExtra = state.claspType === 'butterfly' ? 650000 : 0;
+      const claspLabel = state.claspType === 'butterfly' ? 'Khóa bướm 316L (+650k)' : 'Khóa xiên đúc 316L';
+      const summaryText = document.getElementById('cfg-summary-text')?.textContent?.trim()
+        || `${model.name} (${colorObj.label}) - ${state.lugWidth}mm - ${claspLabel}`;
+      const watchLabel = document.getElementById('hud-watch-name')?.textContent?.trim()
+        || state.watchLabel
+        || `${SHAPE_LABELS[state.caseShape] || 'Mặt Tròn Cổ Điển'} • ${CASE_METALS[state.caseColor]?.label || 'Thép 316L'}`;
+
+      let snapshotDataUrl = '';
+      if (includeSnapshot && renderer && renderer.domElement) {
+        try {
+          renderer.render(scene, camera);
+          const thumb = document.createElement('canvas');
+          thumb.width = 240;
+          thumb.height = 240;
+          const ctx = thumb.getContext('2d');
+          const grad = ctx.createRadialGradient(120, 120, 12, 120, 120, 160);
+          grad.addColorStop(0, '#262626');
+          grad.addColorStop(1, '#0a0a0a');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 240, 240);
+          const src = renderer.domElement;
+          const minSide = Math.min(src.width, src.height);
+          const sx = (src.width - minSide) / 2;
+          const sy = (src.height - minSide) / 2;
+          ctx.drawImage(src, sx, sy, minSide, minSide, 0, 0, 240, 240);
+          snapshotDataUrl = thumb.toDataURL('image/jpeg', 0.8);
+        } catch {}
+      }
+
+      return {
+        strapId: model.id,
+        strapSku: model.key ? `HST-STR-${model.key.toUpperCase()}` : '',
+        strapName: model.name,
+        strapColor: colorObj.label,
+        stitchColor: STITCH_COLORS[state.stitchColor]?.label || state.stitchColor,
+        lugWidth: state.lugWidth,
+        claspType: state.claspType,
+        claspLabel,
+        totalPrice: model.price + claspExtra,
+        summaryText,
+        watchLabel,
+        snapshotDataUrl
+      };
+    },
+
     consultCurrentStrap() {
-      const summaryText = document.getElementById('cfg-summary-text')?.textContent || '';
-      const priceText = document.getElementById('cfg-total-price')?.textContent || '';
-      const watchText = document.getElementById('hud-watch-name')?.textContent || '';
-      const msg = `Tư vấn giúp mình cấu hình thay dây thủ công 3D: ${summaryText} (Giá ${priceText}) cho đồng hồ ${watchText}.`;
-      if (typeof window.toggleChatbot === 'function' && typeof window.sendChatbotQuick === 'function') {
+      const config = Studio3D.getCurrentConfig(true);
+      if (typeof window.open3DStrapAIConsult === 'function') {
+        window.open3DStrapAIConsult(config);
+      } else if (typeof window.toggleChatbot === 'function' && typeof window.sendChatbotQuick === 'function') {
         window.toggleChatbot(true);
-        window.sendChatbotQuick(msg);
+        window.sendChatbotQuick(`Tư vấn cấu hình 3D: ${config.summaryText}`);
       } else {
         window.open('/zalo', '_blank', 'noopener');
       }
