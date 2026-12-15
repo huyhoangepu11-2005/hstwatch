@@ -6844,3 +6844,27 @@ body {
     font-size: 7.5px;
   }
 }
+
+
+/* Gold AI Badge for Thay Dây Đồng Hồ 3D (AI) */
+.dq-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #F5C518 0%, #E5B842 100%);
+  color: #0D0D0D;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  margin-left: 4px;
+  vertical-align: middle;
+  box-shadow: 0 1px 4px rgba(229, 184, 66, 0.35);
+}
+
+.dq-sb-ai-link:hover .dq-ai-badge {
+  background: #F5C518;
+}

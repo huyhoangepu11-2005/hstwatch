@@ -1,0 +1,1163 @@
+/* =====================================================================
+   HST WATCH — THAY DÂY ĐỒNG HỒ 3D (AI) STUDIO STYLESHEET
+   Studio Canvas #0D0D0D • Configurator #FFFFFF / #F8F8F8
+   Primary Gold #E5B842 / #F5C518 • Alert Red #E60000
+   ===================================================================== */
+
+body.studio-3d-body {
+  background: #0D0D0D !important;
+  background-image: none !important;
+  color: #F5F5F5;
+  overflow-x: hidden;
+}
+
+body.studio-3d-body::before {
+  display: none !important;
+}
+
+/* Studio page already has its own dedicated "Tư vấn" button in the sticky footer */
+body.studio-3d-body .dq-floating-actions,
+body.studio-3d-body .scroll-top-fab {
+  display: none !important;
+}
+
+.studio-shell {
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 20px 20px;
+}
+
+.studio-split {
+  display: grid;
+  grid-template-columns: 62% 1fr;
+  gap: 18px;
+  height: calc(100vh - 104px);
+  min-height: 610px;
+  max-height: 860px;
+}
+
+/* =========================================================
+   LEFT COLUMN (62%): 3D INTERACTIVE VIEWPORT
+   ========================================================= */
+.studio-viewport-card {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 184, 66, 0.28);
+  background: radial-gradient(circle at 50% 48%, #242424 0%, #151515 55%, #0A0A0A 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+}
+
+.studio-viewport-card.lighting-evening {
+  background: radial-gradient(circle at 50% 48%, #2c2419 0%, #17120c 58%, #090807 100%);
+}
+
+#studio-3d-canvas-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#studio-3d-canvas-wrap:active {
+  cursor: grabbing;
+}
+
+#studio-3d-canvas-wrap canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* AI Scan Overlay when user uploads a watch photo */
+.ai-scan-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  background: rgba(10, 10, 10, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #F5C518;
+}
+
+.ai-scan-overlay.active {
+  display: flex;
+}
+
+.ai-scan-ring {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  border: 2px solid rgba(229, 184, 66, 0.25);
+  border-top-color: #F5C518;
+  animation: studioSpin 0.85s linear infinite;
+}
+
+@keyframes studioSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* Top-Left Frosted Glass Specs HUD */
+.hud-specs-card {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 12;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(229, 184, 66, 0.48);
+  border-radius: 8px;
+  padding: 11px 14px;
+  min-width: 245px;
+  max-width: 315px;
+  pointer-events: none;
+}
+
+.hud-specs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #E5B842;
+  margin-bottom: 6px;
+}
+
+.hud-spec-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.74);
+}
+
+.hud-spec-row strong {
+  color: #FFFFFF;
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 195px;
+}
+
+/* Top-Right Wrist Try-On Pill Button */
+.hud-wrist-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(13, 13, 13, 0.86);
+  backdrop-filter: blur(8px);
+  color: #E5B842;
+  border: 1px solid #E5B842;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: all 0.2s ease;
+}
+
+.hud-wrist-btn:hover,
+.hud-wrist-btn.active {
+  background: #E5B842;
+  color: #0D0D0D;
+}
+
+/* Drag Hint Pill */
+.hud-drag-hint {
+  position: absolute;
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.48);
+  letter-spacing: 0.03em;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Bottom Camera & Lighting Control Bar (5 buttons) */
+.hud-camera-bar {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(10, 10, 10, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 6px 8px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.5);
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+}
+
+.hud-cam-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.hud-cam-btn i {
+  font-size: 12px;
+  color: #E5B842;
+}
+
+.hud-cam-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+}
+
+.hud-cam-btn.active {
+  background: #E5B842;
+  color: #0D0D0D;
+  border-color: #F5C518;
+}
+
+.hud-cam-btn.active i {
+  color: #0D0D0D;
+}
+
+/* =========================================================
+   RIGHT COLUMN (38%): CONFIGURATOR PANEL (#FFFFFF)
+   ========================================================= */
+.studio-config-panel {
+  background: #FFFFFF;
+  color: #14171A;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(229, 184, 66, 0.25);
+  height: 100%;
+}
+
+/* 4.1. Step Tabs Header */
+.cfg-step-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #F8F8F8;
+  border-bottom: 1px solid #E5E5E5;
+  flex-shrink: 0;
+}
+
+.cfg-step-tab {
+  height: 48px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #555555;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.cfg-step-tab + .cfg-step-tab {
+  border-left: 1px solid #E5E5E5;
+}
+
+.cfg-step-tab:hover {
+  color: #0D0D0D;
+  background: #F1F1F1;
+}
+
+.cfg-step-tab.active {
+  background: #FFFFFF;
+  color: #0D0D0D;
+  border-bottom-color: #E5B842;
+}
+
+.cfg-step-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #E5E5E5;
+  color: #333333;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cfg-step-tab.active .cfg-step-num {
+  background: #E5B842;
+  color: #0D0D0D;
+}
+
+/* Scrollable Middle Area */
+.cfg-scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 18px 20px;
+}
+
+.cfg-scroll-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cfg-scroll-body::-webkit-scrollbar-thumb {
+  background: #D4D4D4;
+  border-radius: 99px;
+}
+
+.cfg-tab-pane {
+  display: none;
+}
+
+.cfg-tab-pane.active {
+  display: block;
+}
+
+.cfg-block {
+  margin-bottom: 18px;
+}
+
+.cfg-block-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #111111;
+  margin-bottom: 10px;
+}
+
+.cfg-help-link {
+  background: none;
+  border: none;
+  color: #9A7538;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.cfg-help-link:hover {
+  color: #111111;
+}
+
+/* Tab 1 — Khối A: AI Photo Upload Dropzone */
+.ai-upload-zone {
+  position: relative;
+  border: 2px dashed #E5B842;
+  background: #FFFDF7;
+  border-radius: 8px;
+  padding: 16px 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.ai-upload-zone:hover,
+.ai-upload-zone.dragover {
+  background: #FFF8E6;
+  border-color: #C99A22;
+}
+
+.ai-upload-zone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ai-upload-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(229, 184, 66, 0.18);
+  color: #9A7538;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.ai-upload-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.4;
+}
+
+.ai-upload-sub {
+  font-size: 11.5px;
+  color: #666666;
+  margin-top: 3px;
+}
+
+.ai-detect-result {
+  display: none;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  font-size: 12px;
+  color: #166534;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-detect-result.active {
+  display: flex;
+}
+
+.ai-detect-reset {
+  background: transparent;
+  border: none;
+  color: #B91C1C;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* Lug Width Quick Buttons */
+.lug-width-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.lug-btn {
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid #E5E5E5;
+  background: #F8F8F8;
+  color: #222222;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.lug-btn:hover {
+  border-color: #E5B842;
+}
+
+.lug-btn.active {
+  background: #0D0D0D;
+  color: #E5B842;
+  border-color: #0D0D0D;
+}
+
+/* Tab 1 — Khối B: Case Shapes, Metals, Dials */
+.shape-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.shape-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 6px;
+  border-radius: 6px;
+  border: 1px solid #E5E5E5;
+  background: #F9F9F9;
+  color: #333333;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.shape-btn svg {
+  width: 24px;
+  height: 24px;
+  color: #444444;
+}
+
+.shape-btn.active {
+  border: 2px solid #E5B842;
+  background: #FFFDF5;
+  color: #0D0D0D;
+}
+
+.shape-btn.active svg {
+  color: #9A7538;
+}
+
+.swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.swatch-item {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+}
+
+.swatch-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #E0E0E0;
+  box-shadow: inset 0 1px 3px rgba(255, 255, 255, 0.45), 0 1px 4px rgba(0, 0, 0, 0.14);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.swatch-item:hover .swatch-dot {
+  transform: scale(1.08);
+}
+
+.swatch-item.active .swatch-dot {
+  border-color: #E5B842;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #E5B842;
+}
+
+.swatch-label {
+  font-size: 10.5px;
+  color: #555555;
+  font-weight: 500;
+}
+
+.swatch-item.active .swatch-label {
+  color: #0D0D0D;
+  font-weight: 700;
+}
+
+/* Tab 1 — Khối C: HST WATCH Catalog Picker */
+.catalog-mini-search {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.catalog-mini-search input {
+  width: 100%;
+  height: 36px;
+  border: 1px solid #E0E0E0;
+  border-radius: 6px;
+  padding: 0 12px 0 34px;
+  font-size: 12.5px;
+  background: #F8F8F8;
+  color: #111111;
+  outline: none;
+}
+
+.catalog-mini-search input:focus {
+  border-color: #E5B842;
+  background: #FFFFFF;
+}
+
+.catalog-mini-search i {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #888888;
+  font-size: 12.5px;
+}
+
+.hst-watch-picker {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-height: 205px;
+  overflow-y: auto;
+  padding-right: 3px;
+}
+
+.hst-watch-pick-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid #EAEAEA;
+  border-radius: 6px;
+  background: #F9F9F9;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.hst-watch-pick-card:hover {
+  border-color: #E5B842;
+  background: #FFFFFF;
+}
+
+.hst-watch-pick-card.active {
+  border: 2px solid #E5B842;
+  background: #FFFDF5;
+}
+
+.hst-watch-pick-card img {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.hst-watch-pick-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.hst-watch-pick-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hst-watch-pick-meta {
+  font-size: 10px;
+  color: #777777;
+  margin-top: 2px;
+}
+
+.cfg-next-step-btn {
+  width: 100%;
+  height: 38px;
+  border-radius: 6px;
+  background: #133a2e;
+  color: #E5B842;
+  border: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease;
+}
+
+.cfg-next-step-btn:hover {
+  background: #0D0D0D;
+  color: #F5C518;
+}
+
+/* =========================================================
+   TAB 2: AI STYLIST BANNER, MATERIAL PILLS, STRAP GRID
+   ========================================================= */
+.ai-advisor-banner {
+  background: #0D0D0D;
+  border: 1px solid #E5B842;
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ai-advisor-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #E5B842;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ai-advisor-toggle {
+  background: #E5B842;
+  color: #0D0D0D;
+  border: none;
+  border-radius: 5px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease;
+}
+
+.ai-advisor-toggle:hover {
+  background: #F5C518;
+}
+
+.ai-suggestions-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ai-suggestions-drawer.open {
+  display: flex;
+}
+
+.ai-sug-card {
+  border: 1px solid #E5E0D5;
+  background: #FFFDF7;
+  border-radius: 7px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-sug-tag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9A7538;
+}
+
+.ai-sug-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111111;
+  margin: 2px 0;
+}
+
+.ai-sug-reason {
+  font-size: 11px;
+  color: #555555;
+  line-height: 1.38;
+}
+
+.ai-sug-apply {
+  flex-shrink: 0;
+  background: #0D0D0D;
+  color: #E5B842;
+  border: 1px solid #E5B842;
+  border-radius: 5px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.ai-sug-apply:hover {
+  background: #E5B842;
+  color: #0D0D0D;
+}
+
+/* Material Filter Pills */
+.material-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.mat-pill {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #E0E0E0;
+  background: #F8F8F8;
+  color: #333333;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.mat-pill:hover {
+  border-color: #E5B842;
+}
+
+.mat-pill.active {
+  background: #0D0D0D;
+  color: #E5B842;
+  border-color: #0D0D0D;
+}
+
+/* 3-Column Strap Grid */
+.strap-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.strap-card {
+  position: relative;
+  min-height: 112px;
+  background: #F9F9F9;
+  border: 1px solid #EAEAEA;
+  border-radius: 6px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.strap-card:hover {
+  border-color: #D4AF37;
+  background: #FFFFFF;
+}
+
+.strap-card.active {
+  border: 2px solid #E5B842;
+  background: #FFFDF6;
+}
+
+.strap-check {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #E5B842;
+  color: #0D0D0D;
+  font-size: 10px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.strap-card.active .strap-check {
+  display: inline-flex;
+}
+
+.strap-swatch-tex {
+  width: 100%;
+  height: 46px;
+  border-radius: 4px;
+  margin-bottom: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.strap-card-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.25;
+}
+
+.strap-card-price {
+  font-size: 11px;
+  font-weight: 700;
+  color: #E60000;
+  margin-top: 2px;
+}
+
+/* Stitching & Clasp Options */
+.option-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.opt-pill {
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #E5E5E5;
+  background: #F8F8F8;
+  color: #222222;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.opt-pill:hover {
+  border-color: #E5B842;
+}
+
+.opt-pill.active {
+  background: #FFFDF5;
+  border: 1.5px solid #E5B842;
+  color: #0D0D0D;
+  font-weight: 700;
+}
+
+.stitch-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.clasp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.clasp-btn {
+  padding: 9px 10px;
+  border-radius: 6px;
+  border: 1px solid #E5E5E5;
+  background: #F8F8F8;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.clasp-btn strong {
+  display: block;
+  font-size: 12px;
+  color: #111111;
+}
+
+.clasp-btn span {
+  display: block;
+  font-size: 11px;
+  color: #666666;
+  margin-top: 2px;
+}
+
+.clasp-btn.active {
+  background: #FFFDF5;
+  border: 2px solid #E5B842;
+}
+
+/* =========================================================
+   4.4. STICKY CHECKOUT & ACTION FOOTER
+   ========================================================= */
+.cfg-sticky-footer {
+  flex-shrink: 0;
+  background: #FFFFFF;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.08);
+  border-top: 1px solid #EEEEEE;
+  padding: 13px 18px 15px;
+}
+
+.cfg-summary-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cfg-summary-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.35;
+}
+
+.cfg-total-price {
+  font-size: 18px;
+  font-weight: 800;
+  color: #E60000;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cfg-bonus-line {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #198754;
+  margin-bottom: 10px;
+}
+
+.cfg-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.cfg-buy-btn {
+  flex: 0 0 54%;
+  height: 42px;
+  border-radius: 6px;
+  border: none;
+  background: #E5B842;
+  color: #0D0D0D;
+  font-size: 13.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+.cfg-buy-btn:hover {
+  background: #F5C518;
+  transform: translateY(-1px);
+}
+
+.cfg-sec-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 6px;
+  border: 1px solid #DCDCDC;
+  background: #F8F8F8;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.16s ease;
+}
+
+.cfg-sec-btn:hover {
+  border-color: #0D0D0D;
+  background: #0D0D0D;
+  color: #E5B842;
+}
+
+/* Lug Width Guide Modal */
+.lug-guide-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lug-guide-modal.active {
+  display: flex;
+}
+
+.lug-guide-card {
+  width: 100%;
+  max-width: 460px;
+  background: #FFFFFF;
+  color: #14171A;
+  border-radius: 10px;
+  padding: 22px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.lug-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.lug-guide-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+/* Responsive Stack for Tablet & Mobile */
+@media (max-width: 1024px) {
+  .studio-split {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+  }
+  .studio-viewport-card {
+    height: 460px;
+  }
+  .studio-config-panel {
+    height: auto;
+  }
+  .cfg-scroll-body {
+    max-height: 540px;
+  }
+}
+
+@media (max-width: 600px) {
+  .studio-shell {
+    padding: 10px;
+  }
+  .studio-viewport-card {
+    height: 390px;
+  }
+  .hud-specs-card {
+    min-width: 0;
+    max-width: 215px;
+    padding: 8px 10px;
+  }
+  .hud-wrist-btn {
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+  .strap-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .hst-watch-picker {
+    grid-template-columns: 1fr;
+  }
+  .cfg-action-row {
+    flex-wrap: wrap;
+  }
+  .cfg-buy-btn {
+    flex: 1 0 100%;
+  }
+}
