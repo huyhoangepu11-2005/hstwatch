@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/style.css?v=20261215h">
-  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215h">
+  <link rel="stylesheet" href="/css/style.css?v=20261215i">
+  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215i">
 </head>
 <body class="studio-3d-body">
 <%- include('partials/header', { activePage: 'studio3d' }) %>
@@ -115,18 +115,37 @@
           <div class="cfg-block">
             <div class="cfg-block-title">
               <span>A. Tải ảnh mặt đồng hồ của bạn (Tùy chọn)</span>
-              <span class="dq-ai-badge">AI FIT 100%</span>
+              <span class="dq-ai-badge">CẮT MẶT 3D</span>
             </div>
             <label class="ai-upload-zone" id="ai-upload-zone">
               <input type="file" id="watch-photo-input" accept="image/*" onchange="Studio3D.handlePhotoUpload(event)">
               <div class="ai-upload-icon"><i class="fa-solid fa-camera"></i></div>
-              <div class="ai-upload-title">Tải ảnh chụp cận mặt đồng hồ bạn đang dùng</div>
-              <div class="ai-upload-sub">AI tự cắt tròn/bo góc sát viền &amp; phủ tràn 100% lòng kính Sapphire 3D</div>
+              <div class="ai-upload-title">Tải ảnh mặt đồng hồ bạn đang dùng</div>
+              <div class="ai-upload-sub">Mở khung căn chỉnh mặt số • Tự zoom 1.75× &amp; phủ khít 100% lòng kính</div>
             </label>
-            <div class="ai-detect-result" id="ai-detect-result">
-              <span id="ai-detect-summary"><i class="fa-solid fa-circle-check"></i> Đã phủ tràn mặt số 100% lên phôi 3D</span>
-              <button type="button" class="ai-detect-reset" onclick="Studio3D.clearUploadedPhoto()">Dùng mặt 3D chuẩn</button>
+
+            <!-- Thẻ trạng thái trực quan sau khi áp dụng ảnh mặt số thành công -->
+            <div class="dial-applied-card" id="dial-applied-card" aria-live="polite">
+              <img id="dial-applied-thumb" class="dial-applied-thumb" src="" alt="Mặt đồng hồ của bạn">
+              <div class="dial-applied-info">
+                <strong>✓ Đã áp dụng mặt đồng hồ của bạn</strong>
+                <span>Khớp 100% lòng kính • Có thể xoay 360° để thử dây</span>
+              </div>
+              <div class="dial-applied-actions">
+                <button type="button" class="dial-act-btn recrop" onclick="Studio3D.openRecropModal()" title="Căn chỉnh lại vị trí, phóng to, xoay ảnh">
+                  ✂️ Cắt lại
+                </button>
+                <button type="button" class="dial-act-btn remove" onclick="Studio3D.clearUploadedPhoto()" title="Xóa ảnh và quay về mặt số 3D mặc định">
+                  ✕ Xóa ảnh
+                </button>
+              </div>
             </div>
+
+            <!-- Nút gạt tùy chọn bật thêm bộ kim 3D chạy giờ thực tế (mặc định tắt) -->
+            <label class="dial-hands-toggle" id="dial-hands-toggle-wrap">
+              <input type="checkbox" id="toggle-custom-3d-hands" onchange="Studio3D.toggleCustom3dHands(this.checked)">
+              <span>Hiển thị kim 3D chạy giờ thực tế</span>
+            </label>
           </div>
 
           <!-- Phần B — Chọn phôi mặt đồng hồ 3D tiêu chuẩn (Trọng tâm chính) -->
@@ -340,6 +359,61 @@
   </div>
 </main>
 
+<!-- Modal Căn Chỉnh Mặt Số (Interactive HTML5 Canvas Dial Cropper — z-index: 9999) -->
+<div class="dial-cropper-modal" id="dial-cropper-modal" role="dialog" aria-modal="true" aria-label="Căn chỉnh mặt đồng hồ lên mô hình 3D">
+  <div class="dial-cropper-card">
+    <div class="dial-cropper-head">
+      <div>
+        <h3><i class="fa-solid fa-crop-simple" style="color:#E5B842;"></i> Căn Chỉnh Mặt Đồng Hồ (1024px HD)</h3>
+        <p id="crop-shape-subtitle">Khớp đường viền mặt kính vào đúng khung vàng</p>
+      </div>
+      <button type="button" class="dial-cropper-close" onclick="Studio3D.closeCropperModal()" aria-label="Đóng">&times;</button>
+    </div>
+
+    <!-- Khung hiển thị vùng cắt (320x320 Desktop / 260x260 Mobile) -->
+    <div class="dial-crop-stage-wrap">
+      <div class="dial-crop-viewport" id="dial-crop-viewport">
+        <canvas id="dial-crop-canvas"></canvas>
+      </div>
+    </div>
+
+    <div class="dial-crop-guide">
+      <i class="fa-solid fa-hand-pointer"></i>
+      <span>Kéo ảnh và trượt thanh Zoom sao cho đường viền mặt kính đồng hồ nằm khít bên trong vòng tròn vàng</span>
+    </div>
+
+    <!-- Thanh điều chỉnh Zoom & Xoay -->
+    <div class="dial-crop-controls">
+      <div class="dial-ctrl-row">
+        <span class="dial-ctrl-label"><i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to / Thu nhỏ</span>
+        <div class="dial-ctrl-inputs">
+          <button type="button" class="dial-step-btn" onclick="Studio3D.nudgeCropZoom(-0.12)" aria-label="Thu nhỏ">−</button>
+          <input type="range" id="crop-zoom-range" min="0.5" max="4" step="0.02" value="1.75" oninput="Studio3D.setCropZoom(this.value)">
+          <button type="button" class="dial-step-btn" onclick="Studio3D.nudgeCropZoom(0.12)" aria-label="Phóng to">+</button>
+          <span class="dial-ctrl-val" id="crop-zoom-val">1.75×</span>
+        </div>
+      </div>
+
+      <div class="dial-ctrl-row">
+        <span class="dial-ctrl-label"><i class="fa-solid fa-rotate"></i> Xoay góc nghiêng</span>
+        <div class="dial-ctrl-inputs">
+          <input type="range" id="crop-rot-range" min="-45" max="45" step="1" value="0" oninput="Studio3D.setCropRotation(this.value)">
+          <button type="button" class="dial-reset-rot-btn" onclick="Studio3D.setCropRotation(0)">0°</button>
+          <span class="dial-ctrl-val" id="crop-rot-val">0°</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="dial-crop-footer">
+      <button type="button" class="dial-btn-cancel" onclick="Studio3D.closeCropperModal()">Hủy bỏ</button>
+      <button type="button" class="dial-btn-confirm" onclick="Studio3D.confirmCropTo3D()">
+        <i class="fa-solid fa-check"></i>
+        <span>XÁC NHẬN &amp; LÊN MÔ HÌNH 3D</span>
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- Popup Hướng dẫn đo size ngàm dây -->
 <div class="lug-guide-modal" id="lug-guide-modal" role="dialog" aria-modal="true" aria-label="Hướng dẫn đo chiều rộng ngàm dây">
   <div class="lug-guide-card">
@@ -389,7 +463,7 @@
 <%- include('partials/drawers') %>
 
 <script src="/js/three.min.js"></script>
-<script src="/js/app.js?v=20261215h"></script>
-<script src="/js/strap-studio-3d.js?v=20261215h"></script>
+<script src="/js/app.js?v=20261215i"></script>
+<script src="/js/strap-studio-3d.js?v=20261215i"></script>
 </body>
 </html>
