@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/style.css?v=20261215i">
-  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215i">
+  <link rel="stylesheet" href="/css/style.css?v=20261215j">
+  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215j">
 </head>
 <body class="studio-3d-body">
 <%- include('partials/header', { activePage: 'studio3d' }) %>
@@ -458,12 +458,13 @@
         }
       : null
   ).replace(/</g, '\\u003c') %>;
+  window.__PAGE_CONTEXT__ = { currentPage: 'studio3d' };
 </script>
 
 <%- include('partials/drawers') %>
 
 <script src="/js/three.min.js"></script>
-<script src="/js/app.js?v=20261215i"></script>
-<script src="/js/strap-studio-3d.js?v=20261215i"></script>
+<script src="/js/app.js?v=20261215j"></script>
+<script src="/js/strap-studio-3d.js?v=20261215j"></script>
 </body>
 </html>

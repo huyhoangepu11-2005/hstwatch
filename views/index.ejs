@@ -235,6 +235,9 @@
                   <button type="button" data-compare-id="<%= product.id %>" onclick="toggleCompare(window.__PRODUCTS_MAP__[<%= product.id %>])" title="So sánh thông số">
                     <i class="fa-solid fa-scale-balanced"></i>
                   </button>
+                  <button type="button" onclick="openProductAIConsult(window.__PRODUCTS_MAP__[<%= product.id %>])" title="Tư vấn nhanh & Đặt qua AI">
+                    <i class="fa-regular fa-comments"></i>
+                  </button>
                 </div>
               </div>
               <div class="dq-card-info">
@@ -384,6 +387,9 @@
               </button>
               <button type="button" class="quick-icon-btn" data-compare-id="<%= product.id %>" onclick="toggleCompare(window.__PRODUCTS_MAP__[<%= product.id %>])" title="So sánh thông số">
                 <i class="fa-solid fa-scale-balanced"></i>
+              </button>
+              <button type="button" class="quick-icon-btn quick-ai-btn" onclick="openProductAIConsult(window.__PRODUCTS_MAP__[<%= product.id %>])" title="Tư vấn nhanh qua AI">
+                <i class="fa-regular fa-comments"></i>
               </button>
             </div>
           </div>
