@@ -60,23 +60,23 @@
 
         <div class="dq-sidebar-divider"></div>
 
-        <!-- Nhóm dịch vụ & tiện ích chính 2 -->
+        <!-- Nhóm dịch vụ cốt lõi (gọn gàng, thiết yếu cho web đồng hồ) -->
         <ul class="dq-sidebar-mainlist">
-          <li>
-            <a href="javascript:void(0)" onclick="openWatchAdvisorWizard()">
-              <span class="dq-sb-main-left">
-                <i class="fa-regular fa-compass"></i>
-                <span>Chọn mẫu 3 bước</span>
-              </span>
-              <i class="fa-solid fa-chevron-right dq-sb-chevron"></i>
-            </a>
-          </li>
           <li>
             <a href="/thay-day-dong-ho-3d" class="dq-sb-ai-link">
               <span class="dq-sb-main-left">
                 <i class="fa-solid fa-cube"></i>
                 <span>Thay dây đồng hồ 3D</span>
                 <span class="dq-ai-badge">AI</span>
+              </span>
+              <i class="fa-solid fa-chevron-right dq-sb-chevron"></i>
+            </a>
+          </li>
+          <li>
+            <a href="/support">
+              <span class="dq-sb-main-left">
+                <i class="fa-solid fa-screwdriver-wrench"></i>
+                <span>Bảo hành &amp; Lau dầu</span>
               </span>
               <i class="fa-solid fa-chevron-right dq-sb-chevron"></i>
             </a>
@@ -298,6 +298,8 @@
   <!-- Filter Toolbar -->
   <form class="filter-bar" method="GET" action="/#catalog" id="catalog-filter-form">
     <input type="hidden" name="category" value="<%= currentQuery.category %>">
+    <input type="hidden" name="origin" value="<%= currentQuery.origin || 'all' %>">
+    <input type="hidden" name="strap" value="<%= currentQuery.strap || 'all' %>">
     <div class="filter-row-main">
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
@@ -336,13 +338,23 @@
     <div class="filter-row-meta">
       <div class="filter-meta-left">
         <span>Đang hiển thị <strong><%= products.length %></strong> mẫu đồng hồ</span>
+        <% if (currentQuery.origin === 'swiss') { %>
+          <span class="stock-pill stock-ok">Xuất xứ: Thụy Sĩ</span>
+        <% } else if (currentQuery.origin === 'japan') { %>
+          <span class="stock-pill stock-ok">Xuất xứ: Nhật Bản</span>
+        <% } %>
+        <% if (currentQuery.strap === 'leather') { %>
+          <span class="stock-pill stock-ok">Dây Da cao cấp</span>
+        <% } else if (currentQuery.strap === 'steel') { %>
+          <span class="stock-pill stock-ok">Dây Thép 316L</span>
+        <% } %>
         <label class="stock-check">
           <input type="checkbox" name="inStock" value="true" <%= currentQuery.inStock === 'true' ? 'checked' : '' %> onchange="this.form.submit()">
           <span>Chỉ hiện mẫu sẵn kho</span>
         </label>
       </div>
 
-      <% if (currentQuery.search || currentQuery.brand !== 'all' || currentQuery.category !== 'all' || currentQuery.priceRange !== 'all' || currentQuery.inStock || currentQuery.sort) { %>
+      <% if (currentQuery.search || currentQuery.brand !== 'all' || currentQuery.category !== 'all' || (currentQuery.origin && currentQuery.origin !== 'all') || (currentQuery.strap && currentQuery.strap !== 'all') || currentQuery.priceRange !== 'all' || currentQuery.inStock || currentQuery.sort) { %>
         <a href="/#catalog" class="reset-filter-link">
           <i class="fa-solid fa-xmark"></i> Đặt lại bộ lọc
         </a>
