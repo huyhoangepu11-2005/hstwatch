@@ -159,7 +159,7 @@ function addToCart(product, qty = 1, openDrawer = true) {
     showToast('Mẫu đồng hồ này hiện đang tạm hết hàng.', 'error');
     return;
   }
-  const existing = cart.find(item => item.id === product.id);
+  const existing = cart.find(item => item.id === product.id && (item.name || '') === (product.name || ''));
   const addCount = Math.max(1, Number(qty) || 1);
   if (existing) {
     if (existing.qty + addCount > maxStock) {
@@ -175,6 +175,7 @@ function addToCart(product, qty = 1, openDrawer = true) {
       price: Number(product.price),
       image: product.image || FALLBACK_IMG,
       stock: maxStock,
+      claspType: product.claspType || undefined,
       qty: Math.min(addCount, maxStock)
     });
   }
