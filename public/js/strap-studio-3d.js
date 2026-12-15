@@ -80,7 +80,9 @@
     caseColor: 'silver',
     dialColor: 'green',
     lugWidth: 20,
-    customDialImage: null,
+    customDialTextureUrl: null,
+    customDialTexture: null,
+    showCustomHands: false,
     watchLabel: '',
 
     materialFilter: 'all',
@@ -455,21 +457,6 @@
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext('2d');
-
-    if (state.customDialImage) {
-      // 100% Full-bleed edge-to-edge object-fit: cover crop — zero white rim, zero shrinking!
-      const img = state.customDialImage;
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      const side = Math.min(iw, ih);
-      const sx = (iw - side) / 2;
-      const sy = (ih - side) / 2;
-      ctx.drawImage(img, sx, sy, side, side, 0, 0, 512, 512);
-      const tex = new THREE.CanvasTexture(c);
-      tex.encoding = THREE.sRGBEncoding;
-      return tex;
-    }
-
     const dc = DIAL_COLORS[state.dialColor] || DIAL_COLORS.green;
 
     // Metallic radial base gradient
@@ -764,33 +751,36 @@
   }
 
   // ========================
-  // 4. BUILD 3D SUNBURST DIAL, APPLIED 3D BATONS, HANDS & SAPPHIRE
+  // 4. BUILD 3D SUNBURST DIAL OR 1024PX CUSTOM CROPPED DIAL + OPTIONAL 3D HANDS
   // ========================
   function rebuildDialMesh() {
     clearGroup(dialGroup);
-    const dialTex = createSunburstDialTexture();
+    const hasCustom = Boolean(state.customDialTextureUrl && state.customDialTexture);
+    const dialTex = hasCustom ? state.customDialTexture : createSunburstDialTexture();
     const dialMat = new THREE.MeshStandardMaterial({
       map: dialTex,
-      roughness: state.customDialImage ? 0.30 : 0.28,
-      metalness: state.customDialImage ? 0.05 : 0.32,
+      roughness: hasCustom ? 0.35 : 0.28,
+      metalness: hasCustom ? 0.05 : 0.32,
       envMap: activeEnvMap,
-      envMapIntensity: state.customDialImage ? 0.35 : 0.85
+      envMapIntensity: hasCustom ? 0.42 : 0.85
     });
 
     const zFront = state.caseShape === 'tonneau' ? 0.24 : (state.caseShape === 'square' ? 0.19 : 0.19);
     if (state.caseShape === 'square') {
-      const dialPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.74, 2.02), dialMat);
+      // Oversized slightly (+0.02) so dial tucks cleanly under bezel rim with zero gap
+      const dialPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.84, 2.10), dialMat);
       dialPlate.position.z = zFront;
       dialGroup.add(dialPlate);
     } else {
-      const r = state.caseShape === 'tonneau' ? 0.90 : 0.99;
+      // Round inner bezel opening is 0.965 -> dial radius 1.02 tucks cleanly under inner metal bezel (0% white gap)
+      const r = state.caseShape === 'tonneau' ? 0.95 : 1.02;
       const dialDisc = new THREE.Mesh(new THREE.CircleGeometry(r, 72), dialMat);
       dialDisc.position.z = zFront;
-      if (state.caseShape === 'tonneau') dialDisc.scale.set(0.95, 1.14, 1);
+      if (state.caseShape === 'tonneau') dialDisc.scale.set(0.96, 1.15, 1);
       dialGroup.add(dialDisc);
     }
 
-    // 12 REAL 3D Applied Metallic Hour Indices (hidden when customer photo fills dial)
+    // 12 REAL 3D Applied Metallic Hour Indices (STRICTLY HIDDEN when custom photo is active!)
     const dc = DIAL_COLORS[state.dialColor] || DIAL_COLORS.green;
     const batonMat = new THREE.MeshStandardMaterial({
       color: dc.baton,
@@ -800,7 +790,7 @@
       envMapIntensity: 1.5
     });
 
-    if (!state.customDialImage) {
+    if (!hasCustom) {
       const radX = state.caseShape === 'square' ? 0.68 : (state.caseShape === 'tonneau' ? 0.70 : 0.77);
       const radY = state.caseShape === 'square' ? 0.82 : (state.caseShape === 'tonneau' ? 0.86 : 0.77);
 
@@ -815,8 +805,10 @@
         baton.rotation.z = -angle;
         dialGroup.add(baton);
       }
+    }
 
-      // Sculpted 3D Dauphine Hour, Minute & Sweep Second Hands
+    // Sculpted 3D Dauphine Hands: Visible by default on 3D dial, HIDDEN by default on custom photo unless user checks toggle
+    if (!hasCustom || state.showCustomHands) {
       const secMat = new THREE.MeshStandardMaterial({ color: 0xe60000, metalness: 0.65, roughness: 0.22, envMap: activeEnvMap });
 
       handHour = new THREE.Group();
@@ -1480,39 +1472,237 @@
   }
 
   // ========================
-  // CLIENT-SIDE AI UPLOAD ANALYZER (FULL-BLEED 100% DIAL COVER)
+  // 4-STEP PURE HTML5 CANVAS INTERACTIVE DIAL CROPPER (1024x1024 HD)
   // ========================
-  function analyzeUploadedWatchImage(img) {
-    const c = document.createElement('canvas');
-    c.width = 160; c.height = 160;
-    const ctx = c.getContext('2d');
-    const iw = img.naturalWidth || img.width;
-    const ih = img.naturalHeight || img.height;
-    const side = Math.min(iw, ih);
-    ctx.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, 160, 160);
-    const data = ctx.getImageData(0, 0, 160, 160).data;
+  const cropState = {
+    sourceImage: null,
+    baseScale: 1,
+    zoom: 1.75,
+    rotation: 0,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    bound: false
+  };
 
-    let rSum = 0, gSum = 0, bSum = 0, count = 0;
-    for (let y = 0; y < 160; y++) {
-      for (let x = 0; x < 160; x++) {
-        const d = Math.hypot(x - 80, y - 80);
-        if (d >= 58 && d <= 74) {
-          const idx = (y * 160 + x) * 4;
-          rSum += data[idx]; gSum += data[idx + 1]; bSum += data[idx + 2];
-          count++;
-        }
-      }
+  function getCropViewportDims() {
+    const vp = document.getElementById('dial-crop-viewport');
+    const size = vp ? (vp.clientWidth || (window.innerWidth <= 600 ? 260 : 320)) : 320;
+    const scaleFactor = size / 320;
+    if (state.caseShape === 'round') {
+      const d = Math.round(280 * scaleFactor);
+      return { vpSize: size, maskW: d, maskH: d, shape: 'round' };
     }
-    const r = rSum / Math.max(1, count);
-    const g = gSum / Math.max(1, count);
-    const b = bSum / Math.max(1, count);
-    const lum = (r + g + b) / 3;
+    return {
+      vpSize: size,
+      maskW: Math.round(240 * scaleFactor),
+      maskH: Math.round(280 * scaleFactor),
+      shape: state.caseShape
+    };
+  }
 
-    let detectedCase = 'silver';
-    if (lum < 65) detectedCase = 'black';
-    else if (r - b > 34 && r - g > 20) detectedCase = 'rosegold';
-    else if (r - b > 26 && g - b > 14) detectedCase = 'gold';
-    return { detectedCase };
+  function addMaskSubpath(ctx, cx, cy, maskW, maskH, shape) {
+    if (shape === 'round') {
+      ctx.moveTo(cx + maskW / 2, cy);
+      ctx.arc(cx, cy, maskW / 2, 0, Math.PI * 2);
+    } else if (shape === 'tonneau') {
+      const hw = maskW / 2;
+      const hh = maskH / 2;
+      const rx = hw * 0.42;
+      ctx.moveTo(cx - hw + rx, cy - hh);
+      ctx.quadraticCurveTo(cx, cy - hh - 8, cx + hw - rx, cy - hh);
+      ctx.quadraticCurveTo(cx + hw + 10, cy, cx + hw - rx, cy + hh);
+      ctx.quadraticCurveTo(cx, cy + hh + 8, cx - hw + rx, cy + hh);
+      ctx.quadraticCurveTo(cx - hw - 10, cy, cx - hw + rx, cy - hh);
+    } else {
+      const x = cx - maskW / 2;
+      const y = cy - maskH / 2;
+      const r = 20;
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + maskW - r, y);
+      ctx.quadraticCurveTo(x + maskW, y, x + maskW, y + r);
+      ctx.lineTo(x + maskW, y + maskH - r);
+      ctx.quadraticCurveTo(x + maskW, y + maskH, x + maskW - r, y + maskH);
+      ctx.lineTo(x + r, y + maskH);
+      ctx.quadraticCurveTo(x, y + maskH, x, y + maskH - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+    }
+    ctx.closePath();
+  }
+
+  function renderCropCanvas() {
+    const canvas = document.getElementById('dial-crop-canvas');
+    const img = cropState.sourceImage;
+    if (!canvas || !img) return;
+
+    const { vpSize, maskW, maskH, shape } = getCropViewportDims();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(vpSize * dpr) || canvas.height !== Math.round(vpSize * dpr)) {
+      canvas.width = Math.round(vpSize * dpr);
+      canvas.height = Math.round(vpSize * dpr);
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, vpSize, vpSize);
+
+    // Dark studio canvas backdrop
+    ctx.fillStyle = '#08090B';
+    ctx.fillRect(0, 0, vpSize, vpSize);
+
+    // 1. Draw transformed user photo
+    ctx.save();
+    ctx.translate(vpSize / 2 + cropState.offsetX, vpSize / 2 + cropState.offsetY);
+    ctx.rotate((cropState.rotation * Math.PI) / 180);
+    const drawScale = cropState.baseScale * cropState.zoom;
+    ctx.scale(drawScale, drawScale);
+    ctx.drawImage(img, -(img.naturalWidth || img.width) / 2, -(img.naturalHeight || img.height) / 2);
+    ctx.restore();
+
+    // 2. Dim outside overlay mask rgba(0,0,0,0.75) using even-odd fill rule (exact round/square/tonneau cutout)
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.75)';
+    ctx.beginPath();
+    ctx.rect(0, 0, vpSize, vpSize);
+    addMaskSubpath(ctx, vpSize / 2, vpSize / 2, maskW, maskH, shape);
+    ctx.fill('evenodd');
+    ctx.restore();
+
+    // 3. Subtle center crosshair for precision dial centering
+    ctx.save();
+    ctx.strokeStyle = 'rgba(229, 184, 66, 0.28)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(vpSize / 2 - 12, vpSize / 2);
+    ctx.lineTo(vpSize / 2 + 12, vpSize / 2);
+    ctx.moveTo(vpSize / 2, vpSize / 2 - 12);
+    ctx.lineTo(vpSize / 2, vpSize / 2 + 12);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Gold 2px dashed overlay guide border
+    ctx.save();
+    ctx.beginPath();
+    addMaskSubpath(ctx, vpSize / 2, vpSize / 2, maskW, maskH, shape);
+    ctx.strokeStyle = '#E5B842';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([7, 5]);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+  }
+
+  function syncCropSlidersUI() {
+    const zSlider = document.getElementById('crop-zoom-range');
+    const zVal = document.getElementById('crop-zoom-val');
+    const rSlider = document.getElementById('crop-rot-range');
+    const rVal = document.getElementById('crop-rot-val');
+    if (zSlider) zSlider.value = cropState.zoom.toFixed(2);
+    if (zVal) zVal.textContent = `${cropState.zoom.toFixed(2)}×`;
+    if (rSlider) rSlider.value = String(Math.round(cropState.rotation));
+    if (rVal) rVal.textContent = `${Math.round(cropState.rotation)}°`;
+  }
+
+  function bindCropEventsOnce() {
+    if (cropState.bound) return;
+    const vp = document.getElementById('dial-crop-viewport');
+    if (!vp) return;
+    cropState.bound = true;
+
+    const startPan = (clientX, clientY) => {
+      cropState.dragging = true;
+      cropState.lastX = clientX;
+      cropState.lastY = clientY;
+    };
+    const movePan = (clientX, clientY) => {
+      if (!cropState.dragging) return;
+      const dx = clientX - cropState.lastX;
+      const dy = clientY - cropState.lastY;
+      cropState.lastX = clientX;
+      cropState.lastY = clientY;
+      cropState.offsetX += dx;
+      cropState.offsetY += dy;
+      renderCropCanvas();
+    };
+    const stopPan = () => { cropState.dragging = false; };
+
+    // Mouse pan
+    vp.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      startPan(e.clientX, e.clientY);
+    });
+    window.addEventListener('mousemove', (e) => movePan(e.clientX, e.clientY));
+    window.addEventListener('mouseup', stopPan);
+
+    // Touch pan (mobile)
+    vp.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        e.preventDefault();
+        startPan(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    vp.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && cropState.dragging) {
+        e.preventDefault();
+        movePan(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+    vp.addEventListener('touchend', stopPan);
+
+    // Scroll wheel zoom inside cropper viewport
+    vp.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      Studio3D.nudgeCropZoom(delta);
+    }, { passive: false });
+  }
+
+  function openCropperModalInternal(img, resetTransform) {
+    cropState.sourceImage = img;
+    const modal = document.getElementById('dial-cropper-modal');
+    modal?.classList.add('active');
+    bindCropEventsOnce();
+
+    const { maskW, maskH } = getCropViewportDims();
+    const minImgSide = Math.max(1, Math.min(img.naturalWidth || img.width, img.naturalHeight || img.height));
+    const minMaskSide = Math.min(maskW, maskH);
+    cropState.baseScale = minMaskSide / minImgSide;
+
+    if (resetTransform) {
+      // Smart auto-center & 1.75x default zoom to immediately frame dial & exclude old straps
+      cropState.zoom = 1.75;
+      cropState.rotation = 0;
+      cropState.offsetX = 0;
+      cropState.offsetY = 0;
+    }
+
+    const sub = document.getElementById('crop-shape-subtitle');
+    if (sub) {
+      sub.textContent = `Đang căn chỉnh cho phôi: ${SHAPE_LABELS[state.caseShape]} (Xuất 1024×1024px HD)`;
+    }
+
+    syncCropSlidersUI();
+    requestAnimationFrame(() => renderCropCanvas());
+  }
+
+  function syncSectionAStatusUI() {
+    const uploadZone = document.getElementById('ai-upload-zone');
+    const card = document.getElementById('dial-applied-card');
+    const thumb = document.getElementById('dial-applied-thumb');
+    const handsWrap = document.getElementById('dial-hands-toggle-wrap');
+    const handsCheck = document.getElementById('toggle-custom-3d-hands');
+
+    const hasCustom = Boolean(state.customDialTextureUrl);
+    if (uploadZone) uploadZone.style.display = hasCustom ? 'none' : 'block';
+    if (card) card.classList.toggle('active', hasCustom);
+    if (thumb && hasCustom) thumb.src = state.customDialTextureUrl;
+    if (handsWrap) handsWrap.classList.toggle('active', hasCustom);
+    if (handsCheck) handsCheck.checked = Boolean(state.showCustomHands);
   }
 
   // ========================
@@ -1531,7 +1721,7 @@
 
     setCaseShape(shape) {
       state.caseShape = shape;
-      if (!state.customDialImage) state.watchLabel = '';
+      if (!state.customDialTextureUrl) state.watchLabel = '';
       document.querySelectorAll('.shape-btn').forEach(b => b.classList.toggle('active', b.dataset.shape === shape));
       rebuildCaseMesh();
       rebuildDialMesh();
@@ -1542,7 +1732,7 @@
 
     setCaseColor(colorKey) {
       state.caseColor = colorKey;
-      if (!state.customDialImage) state.watchLabel = '';
+      if (!state.customDialTextureUrl) state.watchLabel = '';
       document.querySelectorAll('[data-case]').forEach(b => b.classList.toggle('active', b.dataset.case === colorKey));
       rebuildCaseMesh();
       if (state.claspColor === 'auto') rebuildClaspMesh();
@@ -1552,10 +1742,15 @@
 
     setDialColor(dialKey) {
       state.dialColor = dialKey;
-      state.customDialImage = null;
+      if (state.customDialTexture) {
+        state.customDialTexture.dispose();
+        state.customDialTexture = null;
+      }
+      state.customDialTextureUrl = null;
+      state.showCustomHands = false;
       state.watchLabel = '';
       document.querySelectorAll('[data-dial]').forEach(b => b.classList.toggle('active', b.dataset.dial === dialKey));
-      document.getElementById('ai-detect-result')?.classList.remove('active');
+      syncSectionAStatusUI();
       rebuildDialMesh();
       buildAiRecommendations();
       updateHudAndSummary();
@@ -1574,52 +1769,120 @@
       document.getElementById('lug-guide-modal')?.classList.toggle('active', open);
     },
 
+    // BƯỚC 1: Mở Modal Căn Chỉnh ngay lập tức (không tự dán ảnh thô lên 3D)
     handlePhotoUpload(event) {
-      const file = event.target?.files?.[0];
+      const input = event.target;
+      const file = input?.files?.[0];
       if (!file) return;
-      const overlay = document.getElementById('ai-scan-overlay');
-      overlay?.classList.add('active');
 
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          setTimeout(() => {
-            const { detectedCase } = analyzeUploadedWatchImage(img);
-            state.customDialImage = img;
-            state.caseColor = detectedCase;
-            state.watchLabel = `Ảnh mặt của bạn • ${CASE_METALS[detectedCase].label}`;
-
-            document.querySelectorAll('[data-case]').forEach(b => b.classList.toggle('active', b.dataset.case === detectedCase));
-            rebuildCaseMesh();
-            rebuildDialMesh();
-            if (state.claspColor === 'auto') rebuildClaspMesh();
-            buildAiRecommendations();
-            updateHudAndSummary();
-
-            overlay?.classList.remove('active');
-            const summary = document.getElementById('ai-detect-summary');
-            if (summary) {
-              summary.innerHTML = `<i class="fa-solid fa-circle-check"></i> Đã phủ tràn 100% mặt số • Vỏ <strong>${CASE_METALS[detectedCase].label}</strong>`;
-            }
-            document.getElementById('ai-detect-result')?.classList.add('active');
-            Studio3D.setCameraPreset('front');
-            window.showToast?.('AI đã cắt sát viền và phủ tràn 100% mặt đồng hồ lên phôi 3D!', 'success');
-          }, 480);
+          openCropperModalInternal(img, true);
+          if (input) input.value = '';
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     },
 
+    openRecropModal() {
+      if (!cropState.sourceImage) {
+        document.getElementById('watch-photo-input')?.click();
+        return;
+      }
+      openCropperModalInternal(cropState.sourceImage, false);
+    },
+
+    closeCropperModal() {
+      document.getElementById('dial-cropper-modal')?.classList.remove('active');
+    },
+
+    setCropZoom(val) {
+      cropState.zoom = Math.max(0.5, Math.min(4.0, Number(val) || 1));
+      syncCropSlidersUI();
+      renderCropCanvas();
+    },
+
+    nudgeCropZoom(delta) {
+      Studio3D.setCropZoom(cropState.zoom + delta);
+    },
+
+    setCropRotation(deg) {
+      cropState.rotation = Math.max(-45, Math.min(45, Math.round(Number(deg) || 0)));
+      syncCropSlidersUI();
+      renderCropCanvas();
+    },
+
+    // BƯỚC 3 & BƯỚC 4: Trích xuất 1024x1024px thuần Canvas & ánh xạ Texture Three.js
+    confirmCropTo3D() {
+      const img = cropState.sourceImage;
+      if (!img) return;
+
+      const { maskW, maskH } = getCropViewportDims();
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = 1024;
+      exportCanvas.height = 1024;
+      const ctx = exportCanvas.getContext('2d');
+      ctx.clearRect(0, 0, 1024, 1024);
+
+      // Exact pixel-for-pixel transformation from gold overlay mask -> 1024x1024 HD texture
+      ctx.save();
+      ctx.scale(1024 / maskW, 1024 / maskH);
+      ctx.translate(maskW / 2 + cropState.offsetX, maskH / 2 + cropState.offsetY);
+      ctx.rotate((cropState.rotation * Math.PI) / 180);
+      const drawScale = cropState.baseScale * cropState.zoom;
+      ctx.scale(drawScale, drawScale);
+      ctx.drawImage(img, -(img.naturalWidth || img.width) / 2, -(img.naturalHeight || img.height) / 2);
+      ctx.restore();
+
+      const dataUrl = exportCanvas.toDataURL('image/png', 1.0);
+      state.customDialTextureUrl = dataUrl;
+      state.watchLabel = `Mặt đồng hồ của bạn • ${CASE_METALS[state.caseColor].label}`;
+
+      // Load texture via THREE.TextureLoader with sRGB color space & 16x anisotropy
+      const loader = new THREE.TextureLoader();
+      loader.load(dataUrl, (texture) => {
+        if (state.customDialTexture) state.customDialTexture.dispose();
+        texture.encoding = THREE.sRGBEncoding;
+        if ('colorSpace' in texture && THREE.SRGBColorSpace) {
+          texture.colorSpace = THREE.SRGBColorSpace;
+        }
+        const maxAniso = renderer?.capabilities?.getMaxAnisotropy?.() || 16;
+        texture.anisotropy = Math.min(16, maxAniso);
+        texture.needsUpdate = true;
+
+        state.customDialTexture = texture;
+        Studio3D.closeCropperModal();
+        syncSectionAStatusUI();
+        rebuildDialMesh();
+        updateHudAndSummary();
+        Studio3D.setCameraPreset('front');
+        window.showToast?.('Đã áp dụng mặt đồng hồ HD 1024px khít 100% lòng kính 3D!', 'success');
+      });
+    },
+
+    toggleCustom3dHands(enabled) {
+      state.showCustomHands = Boolean(enabled);
+      rebuildDialMesh();
+    },
+
     clearUploadedPhoto() {
-      state.customDialImage = null;
+      if (state.customDialTexture) {
+        state.customDialTexture.dispose();
+        state.customDialTexture = null;
+      }
+      state.customDialTextureUrl = null;
+      state.showCustomHands = false;
       state.watchLabel = '';
+      cropState.sourceImage = null;
       const input = document.getElementById('watch-photo-input');
       if (input) input.value = '';
-      document.getElementById('ai-detect-result')?.classList.remove('active');
+      syncSectionAStatusUI();
       rebuildDialMesh();
       updateHudAndSummary();
+      window.showToast?.('Đã khôi phục mặt số 3D chải tia Sunburst & bộ kim mặc định.', 'info');
     },
 
     filterStraps(mat) {
