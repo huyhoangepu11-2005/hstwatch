@@ -688,6 +688,11 @@ function createStorefrontApp(options = {}) {
     res.render('security-policy', { activePage: 'security' });
   });
 
+  // Trang Liên hệ Zalo chính thức của HST WATCH (Quét QR & nhắn tin trực tiếp)
+  app.get('/zalo', (req, res) => {
+    res.render('zalo', { activePage: 'zalo' });
+  });
+
   // Tách biệt Host Quản trị: truy cập /admin trên cổng khách hàng sẽ bị chặn 403 & chỉ dẫn sang cổng Admin riêng!
   app.get('/admin', (req, res) => {
     db.addAuditLog({
