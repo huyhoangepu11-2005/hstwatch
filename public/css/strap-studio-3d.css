@@ -386,11 +386,13 @@ body.studio-3d-body .scroll-top-fab {
 
 /* Tab 1 — Khối A: AI Photo Upload Dropzone */
 .ai-upload-zone {
+  display: block;
+  width: 100%;
   position: relative;
   border: 2px dashed #E5B842;
   background: #FFFDF7;
   border-radius: 8px;
-  padding: 16px 14px;
+  padding: 14px 14px;
   text-align: center;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease;
