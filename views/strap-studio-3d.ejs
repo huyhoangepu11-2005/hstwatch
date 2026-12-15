@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
   <title>Thay Dây Đồng Hồ 3D (AI) | HST WATCH Studio</title>
-  <meta name="description" content="Trải nghiệm phòng thay dây đồng hồ 3D tương tác thời gian thực tích hợp AI phối dây tại HST WATCH. Thử dây da cá sấu, dây thép, cao su FKM, vải NATO và xem trên cổ tay 3D.">
+  <meta name="description" content="Phòng chế tác & thay dây đồng hồ 3D chuẩn PBR thời gian thực tích hợp AI phối dây cao cấp tại HST WATCH.">
   <link rel="icon" type="image/png" href="/images/hst-emblem.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/css/style.css?v=20261215f">
-  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215f">
+  <link rel="stylesheet" href="/css/style.css?v=20261215h">
+  <link rel="stylesheet" href="/css/strap-studio-3d.css?v=20261215h">
 </head>
 <body class="studio-3d-body">
 <%- include('partials/header', { activePage: 'studio3d' }) %>
@@ -21,7 +21,7 @@
   <div class="studio-split">
 
     <!-- =========================================================
-         CỘT TRÁI (62%): SÂN KHẤU MÔ HÌNH ĐỒNG HỒ 3D (WEBGL PBR)
+         CỘT TRÁI (62%): SÂN KHẤU MÔ HÌNH ĐỒNG HỒ 3D PBR
          ========================================================= -->
     <section class="studio-viewport-card" id="studio-viewport-card" aria-label="Khung tương tác mô hình đồng hồ 3D">
       <div id="studio-3d-canvas-wrap"></div>
@@ -29,23 +29,23 @@
       <!-- AI Photo Processing Overlay -->
       <div class="ai-scan-overlay" id="ai-scan-overlay" aria-live="polite">
         <div class="ai-scan-ring"></div>
-        <strong style="font-size:14px; letter-spacing:0.04em;">AI ĐANG TÁCH MẶT SỐ &amp; DỰNG LÊN 3D...</strong>
-        <span style="font-size:12px; color:#CCCCCC;">Phân tích dáng vỏ, màu kim loại và ánh sáng phản chiếu</span>
+        <strong style="font-size:14px; letter-spacing:0.04em;">AI ĐANG CẮT TRÀN VIỀN MẶT SỐ &amp; DỰNG 3D...</strong>
+        <span style="font-size:12px; color:#CCCCCC;">Tự động khớp tỷ lệ 100% lòng kính Sapphire &amp; nhận diện màu vỏ</span>
       </div>
 
-      <!-- Góc trên bên trái: Thẻ kính mờ thông số đang hiển thị -->
+      <!-- Góc trên bên trái: Thẻ kính mờ thông số -->
       <div class="hud-specs-card" aria-label="Thông số cấu hình hiện tại">
         <div class="hud-specs-badge">
           <i class="fa-solid fa-cube"></i>
-          <span>HST WATCH 3D STUDIO • AI</span>
+          <span>HST WATCH 3D STUDIO • PBR</span>
         </div>
         <div class="hud-spec-row">
           <span>Mẫu mặt:</span>
-          <strong id="hud-watch-name">Mặt tròn 40mm • Vỏ Thép Bạc</strong>
+          <strong id="hud-watch-name">Mặt Tròn Cổ Điển • Thép 316L</strong>
         </div>
         <div class="hud-spec-row">
           <span>Mẫu dây:</span>
-          <strong id="hud-strap-name">Da cá sấu Pháp • Nâu Bò</strong>
+          <strong id="hud-strap-name">Da cá sấu Pháp • Nâu Cà Phê</strong>
         </div>
         <div class="hud-spec-row">
           <span>Ngàm dây (Lug width):</span>
@@ -59,9 +59,9 @@
         <span>Xem trên cổ tay mẫu</span>
       </button>
 
-      <div class="hud-drag-hint">Kéo chuột để xoay 360° • Cuộn chuột để phóng to/thu nhỏ</div>
+      <div class="hud-drag-hint">Kéo chuột để xoay 360° • Xem lớp da lót HST WATCH ở mặt sau &amp; góc nghiêng 45°</div>
 
-      <!-- Thanh công cụ đáy khung 3D: 5 nút điều khiển Camera & Ánh sáng -->
+      <!-- Thanh công cụ đáy khung 3D: 5 nút Camera & Ánh sáng -->
       <div class="hud-camera-bar" role="toolbar" aria-label="Điều khiển góc nhìn và ánh sáng 3D">
         <button type="button" class="hud-cam-btn active" id="cam-btn-rotate" onclick="Studio3D.toggleAutoRotate()">
           <i class="fa-solid fa-rotate"></i>
@@ -77,7 +77,7 @@
         </button>
         <button type="button" class="hud-cam-btn" id="cam-btn-clasp" onclick="Studio3D.setCameraPreset('clasp')">
           <i class="fa-solid fa-link"></i>
-          <span>Soi khóa dây</span>
+          <span>Soi khóa &amp; lót dây</span>
         </button>
         <button type="button" class="hud-cam-btn" id="cam-btn-light" onclick="Studio3D.toggleLighting()">
           <i class="fa-regular fa-sun"></i>
@@ -91,7 +91,7 @@
          ========================================================= -->
     <aside class="studio-config-panel" aria-label="Bảng cấu hình thay dây đồng hồ 3D">
 
-      <!-- 4.1. Thanh chuyển Tab 2 Bước -->
+      <!-- Thanh chuyển Tab 2 Bước -->
       <div class="cfg-step-tabs" role="tablist">
         <button type="button" class="cfg-step-tab active" role="tab" aria-selected="true" id="step-tab-1" onclick="Studio3D.switchStep(1)">
           <span class="cfg-step-num">1</span>
@@ -107,32 +107,53 @@
       <div class="cfg-scroll-body">
 
         <!-- =====================================================
-             TAB 1: CHỌN MẶT ĐỒNG HỒ
+             TAB 1: CHỌN MẶT ĐỒNG HỒ (CHỈ PHẦN A & PHẦN B GỌN GÀNG)
              ===================================================== -->
         <div class="cfg-tab-pane active" id="cfg-pane-1" role="tabpanel">
 
-          <!-- Khối A: Tải ảnh đồng hồ của bạn lên (AI Nhận diện tự động) -->
+          <!-- Phần A — Tải ảnh mặt đồng hồ của khách (Tùy chọn) -->
           <div class="cfg-block">
             <div class="cfg-block-title">
-              <span>A. Tải ảnh đồng hồ của bạn (AI tự động)</span>
-              <span class="dq-ai-badge">AI VISION</span>
+              <span>A. Tải ảnh mặt đồng hồ của bạn (Tùy chọn)</span>
+              <span class="dq-ai-badge">AI FIT 100%</span>
             </div>
             <label class="ai-upload-zone" id="ai-upload-zone">
               <input type="file" id="watch-photo-input" accept="image/*" onchange="Studio3D.handlePhotoUpload(event)">
               <div class="ai-upload-icon"><i class="fa-solid fa-camera"></i></div>
-              <div class="ai-upload-title">Tải ảnh mặt đồng hồ bạn đang dùng (AI sẽ tự dựng lên 3D)</div>
-              <div class="ai-upload-sub">Hỗ trợ JPG, PNG, WebP • AI tự tách mặt số &amp; nhận diện màu vỏ</div>
+              <div class="ai-upload-title">Tải ảnh chụp cận mặt đồng hồ bạn đang dùng</div>
+              <div class="ai-upload-sub">AI tự cắt tròn/bo góc sát viền &amp; phủ tràn 100% lòng kính Sapphire 3D</div>
             </label>
             <div class="ai-detect-result" id="ai-detect-result">
-              <span id="ai-detect-summary"><i class="fa-solid fa-circle-check"></i> AI đã trích xuất mặt đồng hồ thành công</span>
-              <button type="button" class="ai-detect-reset" onclick="Studio3D.clearUploadedPhoto()">Gỡ ảnh</button>
+              <span id="ai-detect-summary"><i class="fa-solid fa-circle-check"></i> Đã phủ tràn mặt số 100% lên phôi 3D</span>
+              <button type="button" class="ai-detect-reset" onclick="Studio3D.clearUploadedPhoto()">Dùng mặt 3D chuẩn</button>
             </div>
           </div>
 
-          <!-- Chọn Lug Width + Hướng dẫn đo size dây -->
+          <!-- Phần B — Chọn phôi mặt đồng hồ 3D tiêu chuẩn (Trọng tâm chính) -->
           <div class="cfg-block">
             <div class="cfg-block-title">
-              <span>Chiều rộng ngàm dây (Lug Width)</span>
+              <span>B. Phôi mặt đồng hồ 3D tiêu chuẩn</span>
+            </div>
+            <div class="shape-grid">
+              <button type="button" class="shape-btn active" data-shape="round" onclick="Studio3D.setCaseShape('round')">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="10"/><path d="M16 11v5l3 2"/></svg>
+                <span>Mặt Tròn Cổ Điển</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="square" onclick="Studio3D.setCaseShape('square')">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="5" width="18" height="22" rx="3"/><path d="M16 11v5l3 2"/></svg>
+                <span>Mặt Vuông / Tank</span>
+              </button>
+              <button type="button" class="shape-btn" data-shape="tonneau" onclick="Studio3D.setCaseShape('tonneau')">
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5h12c3.5 5 3.5 17 0 22H10c-3.5-5-3.5-17 0-22z"/><path d="M16 11v5l3 2"/></svg>
+                <span>Thể Thao (Tonneau)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Size ngàm dây (Lug width) -->
+          <div class="cfg-block">
+            <div class="cfg-block-title">
+              <span>Size ngàm dây (Lug Width)</span>
               <button type="button" class="cfg-help-link" onclick="Studio3D.toggleLugGuide(true)">
                 <i class="fa-solid fa-ruler-horizontal"></i> Hướng dẫn đo size dây
               </button>
@@ -145,109 +166,72 @@
             </div>
           </div>
 
-          <!-- Khối B: Chọn nhanh theo phôi mặt phổ biến -->
+          <!-- Màu vỏ kim loại -->
           <div class="cfg-block">
-            <div class="cfg-block-title">
-              <span>B. Chọn phôi mặt &amp; chất liệu vỏ</span>
-            </div>
-            <div class="shape-grid">
-              <button type="button" class="shape-btn active" data-shape="round" onclick="Studio3D.setCaseShape('round')">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="16" cy="16" r="10"/><path d="M16 11v5l3 2"/></svg>
-                <span>Mặt Tròn</span>
-              </button>
-              <button type="button" class="shape-btn" data-shape="square" onclick="Studio3D.setCaseShape('square')">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="6" width="18" height="20" rx="3"/><path d="M16 11v5l3 2"/></svg>
-                <span>Mặt Vuông</span>
-              </button>
-              <button type="button" class="shape-btn" data-shape="tonneau" onclick="Studio3D.setCaseShape('tonneau')">
-                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 5h12c3.5 5 3.5 17 0 22H10c-3.5-5-3.5-17 0-22z"/><path d="M16 11v5l3 2"/></svg>
-                <span>Thể Thao (Tonneau)</span>
-              </button>
-            </div>
-
-            <div class="cfg-block-title" style="margin-top:12px;"><span>Màu vỏ đồng hồ</span></div>
-            <div class="swatch-row" style="margin-bottom:12px;">
+            <div class="cfg-block-title"><span>Màu vỏ kim loại 3D</span></div>
+            <div class="swatch-row">
               <button type="button" class="swatch-item active" data-case="silver" onclick="Studio3D.setCaseColor('silver')">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,#F3F5F8,#B8C0CC);"></span>
-                <span class="swatch-label">Bạc Thép</span>
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#F2F5FA,#9AA4B2);"></span>
+                <span class="swatch-label">Bạc Thép 316L</span>
               </button>
               <button type="button" class="swatch-item" data-case="gold" onclick="Studio3D.setCaseColor('gold')">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,#FCE08A,#C99422);"></span>
-                <span class="swatch-label">Vàng Gold</span>
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#FCE28C,#B68118);"></span>
+                <span class="swatch-label">Vàng Gold 18K</span>
               </button>
               <button type="button" class="swatch-item" data-case="rosegold" onclick="Studio3D.setCaseColor('rosegold')">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,#F2BFA6,#B67354);"></span>
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#F3BEA0,#A86443);"></span>
                 <span class="swatch-label">Vàng Hồng</span>
               </button>
               <button type="button" class="swatch-item" data-case="black" onclick="Studio3D.setCaseColor('black')">
-                <span class="swatch-dot" style="background:linear-gradient(135deg,#3A3E45,#121417);"></span>
-                <span class="swatch-label">Đen PVD</span>
-              </button>
-            </div>
-
-            <div class="cfg-block-title"><span>Màu nền mặt số (Dial)</span></div>
-            <div class="swatch-row">
-              <button type="button" class="swatch-item active" data-dial="black" onclick="Studio3D.setDialColor('black')">
-                <span class="swatch-dot" style="background:#14161A;"></span>
-                <span class="swatch-label">Đen</span>
-              </button>
-              <button type="button" class="swatch-item" data-dial="white" onclick="Studio3D.setDialColor('white')">
-                <span class="swatch-dot" style="background:#F7F5EF;"></span>
-                <span class="swatch-label">Trắng</span>
-              </button>
-              <button type="button" class="swatch-item" data-dial="navy" onclick="Studio3D.setDialColor('navy')">
-                <span class="swatch-dot" style="background:#15315B;"></span>
-                <span class="swatch-label">Xanh Navy</span>
-              </button>
-              <button type="button" class="swatch-item" data-dial="green" onclick="Studio3D.setDialColor('green')">
-                <span class="swatch-dot" style="background:#133A2E;"></span>
-                <span class="swatch-label">Xanh Lá</span>
-              </button>
-              <button type="button" class="swatch-item" data-dial="brown" onclick="Studio3D.setDialColor('brown')">
-                <span class="swatch-dot" style="background:#563420;"></span>
-                <span class="swatch-label">Nâu</span>
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#3E434C,#111317);"></span>
+                <span class="swatch-label">Đen Titan/PVD</span>
               </button>
             </div>
           </div>
 
-          <!-- Khối C: Chọn từ danh mục đồng hồ HST WATCH -->
+          <!-- Màu mặt số Sunburst 3D -->
           <div class="cfg-block">
-            <div class="cfg-block-title">
-              <span>C. Chọn mẫu từ danh mục HST WATCH</span>
-            </div>
-            <div class="catalog-mini-search">
-              <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="studio-watch-search" placeholder="Nhập tên đồng hồ (VD: Tissot Le Locle, Orient Bambino...)" oninput="Studio3D.filterCatalogWatches(this.value)">
-            </div>
-            <div class="hst-watch-picker" id="studio-watch-picker">
-              <% watches.forEach(w => { %>
-                <button type="button" class="hst-watch-pick-card" data-watch-id="<%= w.id %>" data-watch-search="<%= (w.name + ' ' + w.brand + ' ' + w.category).toLowerCase() %>" onclick="Studio3D.selectCatalogWatch(<%= w.id %>)">
-                  <img src="<%= w.image %>" alt="<%= w.name %>" loading="lazy" onerror="handleImgError(this)">
-                  <div class="hst-watch-pick-info">
-                    <div class="hst-watch-pick-name"><%= w.name %></div>
-                    <div class="hst-watch-pick-meta"><%= w.brand %> • <%= w.specs?.caseSize || '40mm' %></div>
-                  </div>
-                </button>
-              <% }) %>
+            <div class="cfg-block-title"><span>Màu mặt số 3D (Chải tia Sunburst)</span></div>
+            <div class="swatch-row">
+              <button type="button" class="swatch-item" data-dial="black" onclick="Studio3D.setDialColor('black')">
+                <span class="swatch-dot" style="background:radial-gradient(circle at 35% 35%,#2b303a,#090a0d);"></span>
+                <span class="swatch-label">Đen Tuyền</span>
+              </button>
+              <button type="button" class="swatch-item" data-dial="white" onclick="Studio3D.setDialColor('white')">
+                <span class="swatch-dot" style="background:radial-gradient(circle at 35% 35%,#ffffff,#dfd7c4);"></span>
+                <span class="swatch-label">Trắng Ngà</span>
+              </button>
+              <button type="button" class="swatch-item" data-dial="navy" onclick="Studio3D.setDialColor('navy')">
+                <span class="swatch-dot" style="background:radial-gradient(circle at 35% 35%,#275296,#0b1d3d);"></span>
+                <span class="swatch-label">Xanh Navy</span>
+              </button>
+              <button type="button" class="swatch-item active" data-dial="green" onclick="Studio3D.setDialColor('green')">
+                <span class="swatch-dot" style="background:radial-gradient(circle at 35% 35%,#1d614d,#092119);"></span>
+                <span class="swatch-label">Xanh Lục Bảo</span>
+              </button>
+              <button type="button" class="swatch-item" data-dial="brown" onclick="Studio3D.setDialColor('brown')">
+                <span class="swatch-dot" style="background:radial-gradient(circle at 35% 35%,#7c4c2e,#2c160a);"></span>
+                <span class="swatch-label">Nâu Cà Phê</span>
+              </button>
             </div>
           </div>
 
           <button type="button" class="cfg-next-step-btn" onclick="Studio3D.switchStep(2)">
-            <span>Tiếp tục: Chọn &amp; Thử Dây 3D</span>
+            <span>Tiếp tục: Chọn &amp; Thử Dây Thủ Công 3D</span>
             <i class="fa-solid fa-arrow-right"></i>
           </button>
         </div>
 
         <!-- =====================================================
-             TAB 2: CHỌN & THỬ DÂY ĐEO (TƯƠNG TÁC REAL-TIME 3D)
+             TAB 2: CHỌN & THỬ DÂY ĐEO CAO CẤP (REAL-TIME 3D PBR)
              ===================================================== -->
         <div class="cfg-tab-pane" id="cfg-pane-2" role="tabpanel">
 
-          <!-- Trợ lý AI Gợi ý phối dây -->
+          <!-- Trợ lý AI Gợi ý phối dây đẳng cấp -->
           <div class="ai-advisor-banner">
             <div class="ai-advisor-text">
               <i class="fa-solid fa-wand-magic-sparkles"></i>
-              <span>AI Gợi ý dây hợp với mặt đồng hồ này</span>
+              <span>AI Gợi ý phối dây đẳng cấp</span>
             </div>
             <button type="button" class="ai-advisor-toggle" id="btn-ai-suggest" onclick="Studio3D.toggleAiSuggestions()">Xem gợi ý</button>
           </div>
@@ -256,87 +240,86 @@
           <!-- Bộ lọc chất liệu dây -->
           <div class="material-pills" role="group" aria-label="Lọc theo chất liệu dây">
             <button type="button" class="mat-pill active" data-mat="all" onclick="Studio3D.filterStraps('all')">Tất cả</button>
-            <button type="button" class="mat-pill" data-mat="leather" onclick="Studio3D.filterStraps('leather')">Dây Da Thật</button>
-            <button type="button" class="mat-pill" data-mat="metal" onclick="Studio3D.filterStraps('metal')">Dây Kim Loại</button>
-            <button type="button" class="mat-pill" data-mat="rubber" onclick="Studio3D.filterStraps('rubber')">Dây Cao Su</button>
-            <button type="button" class="mat-pill" data-mat="nato" onclick="Studio3D.filterStraps('nato')">Dây Vải NATO</button>
+            <button type="button" class="mat-pill" data-mat="leather" onclick="Studio3D.filterStraps('leather')">Dây Da Thủ Công</button>
+            <button type="button" class="mat-pill" data-mat="metal" onclick="Studio3D.filterStraps('metal')">Kim Loại Đúc Đặc</button>
+            <button type="button" class="mat-pill" data-mat="rubber" onclick="Studio3D.filterStraps('rubber')">Cao Su FKM</button>
           </div>
 
-          <!-- Lưới thẻ mẫu dây (3 cột x N hàng) -->
+          <!-- Lưới thẻ mẫu dây (3 cột x 2 hàng = 6 dòng cao cấp) -->
           <div class="strap-grid" id="strap-grid"></div>
 
           <!-- Bảng chọn Màu sắc Dây -->
           <div class="cfg-block">
             <div class="cfg-block-title">
-              <span>Màu sắc dây đeo</span>
-              <span id="selected-color-name" style="color:#9A7538; text-transform:none; font-weight:700;">Nâu Bò</span>
+              <span>Màu sắc chất liệu dây</span>
+              <span id="selected-color-name" style="color:#9A7538; text-transform:none; font-weight:700;">Nâu Cà Phê</span>
             </div>
             <div class="swatch-row" id="strap-color-swatches"></div>
           </div>
 
-          <!-- Màu chỉ khâu (Hiện khi chọn dây da hoặc cao su) -->
+          <!-- Màu chỉ khâu nổi 3D -->
           <div class="cfg-block" id="stitching-block">
-            <div class="cfg-block-title"><span>Màu chỉ khâu nổi 3D</span></div>
+            <div class="cfg-block-title"><span>Màu chỉ khâu tay 3D</span></div>
             <div class="option-pills-row">
               <button type="button" class="opt-pill active" data-stitch="match" onclick="Studio3D.setStitchColor('match')">
-                <span class="stitch-dot" style="background:linear-gradient(135deg,#8B5A2B,#2B2B2B);"></span>
-                <span>Chỉ cùng màu dây</span>
-              </button>
-              <button type="button" class="opt-pill" data-stitch="white" onclick="Studio3D.setStitchColor('white')">
-                <span class="stitch-dot" style="background:#FFFFFF;"></span>
-                <span>Chỉ trắng nổi</span>
+                <span class="stitch-dot" style="background:linear-gradient(135deg,#6f3b19,#231209);"></span>
+                <span>Chỉ cùng màu</span>
               </button>
               <button type="button" class="opt-pill" data-stitch="cream" onclick="Studio3D.setStitchColor('cream')">
-                <span class="stitch-dot" style="background:#F2D492;"></span>
-                <span>Chỉ vàng kem</span>
+                <span class="stitch-dot" style="background:#F7EFE0;"></span>
+                <span>Chỉ trắng kem</span>
+              </button>
+              <button type="button" class="opt-pill" data-stitch="gold" onclick="Studio3D.setStitchColor('gold')">
+                <span class="stitch-dot" style="background:#E5B842;"></span>
+                <span>Chỉ vàng</span>
               </button>
               <button type="button" class="opt-pill" data-stitch="red" onclick="Studio3D.setStitchColor('red')">
-                <span class="stitch-dot" style="background:#E60000;"></span>
-                <span>Chỉ đỏ thể thao</span>
+                <span class="stitch-dot" style="background:#D90429;"></span>
+                <span>Chỉ đỏ</span>
               </button>
             </div>
           </div>
 
           <!-- Kiểu khóa dây -->
           <div class="cfg-block">
-            <div class="cfg-block-title"><span>Kiểu khóa dây</span></div>
+            <div class="cfg-block-title"><span>Kiểu khóa dây kim loại 3D</span></div>
             <div class="clasp-grid">
               <button type="button" class="clasp-btn active" data-clasp="pin" onclick="Studio3D.setClaspType('pin')">
-                <strong>Khóa gài kim cổ điển</strong>
-                <span style="color:#198754; font-weight:600;">Tặng kèm (0đ)</span>
+                <strong>Khóa xiên đúc tiêu chuẩn</strong>
+                <span style="color:#198754; font-weight:600;">Miễn phí đi kèm</span>
               </button>
               <button type="button" class="clasp-btn" data-clasp="butterfly" onclick="Studio3D.setClaspType('butterfly')">
-                <strong>Khóa bướm chống gập</strong>
-                <span style="color:#E60000; font-weight:700;">+150.000đ</span>
+                <strong>Khóa bướm thép đúc 316L</strong>
+                <span style="color:#E60000; font-weight:700;">+ 650.000đ</span>
               </button>
             </div>
           </div>
 
           <!-- Màu khóa dây -->
           <div class="cfg-block" style="margin-bottom:6px;">
-            <div class="cfg-block-title"><span>Màu khóa kim loại</span></div>
+            <div class="cfg-block-title"><span>Màu khóa đồng bộ</span></div>
             <div class="option-pills-row">
               <button type="button" class="opt-pill active" data-clasp-color="auto" onclick="Studio3D.setClaspColor('auto')">
                 <i class="fa-solid fa-wand-sparkles" style="color:#E5B842;"></i>
                 <span>Tự động trùng màu vỏ</span>
               </button>
-              <button type="button" class="opt-pill" data-clasp-color="silver" onclick="Studio3D.setClaspColor('silver')">Bạc</button>
-              <button type="button" class="opt-pill" data-clasp-color="gold" onclick="Studio3D.setClaspColor('gold')">Vàng</button>
+              <button type="button" class="opt-pill" data-clasp-color="silver" onclick="Studio3D.setClaspColor('silver')">Bạc 316L</button>
+              <button type="button" class="opt-pill" data-clasp-color="gold" onclick="Studio3D.setClaspColor('gold')">Vàng 18K</button>
               <button type="button" class="opt-pill" data-clasp-color="rosegold" onclick="Studio3D.setClaspColor('rosegold')">Vàng Hồng</button>
-              <button type="button" class="opt-pill" data-clasp-color="black" onclick="Studio3D.setClaspColor('black')">Đen</button>
+              <button type="button" class="opt-pill" data-clasp-color="black" onclick="Studio3D.setClaspColor('black')">Đen PVD</button>
             </div>
           </div>
 
         </div>
       </div>
 
-      <!-- 4.4. Thanh Hành động Cố định ở Đáy Cột Phải -->
+      <!-- Thanh Hành động Cố định ở Đáy Cột Phải -->
       <div class="cfg-sticky-footer">
         <div class="cfg-summary-row">
-          <div class="cfg-summary-label" id="cfg-summary-text">Dây Da Cá Sấu Pháp Nâu Bò - 20mm - Khóa gài kim</div>
-          <div class="cfg-total-price" id="cfg-total-price">500.000đ</div>
+          <div class="cfg-summary-label" id="cfg-summary-text">Dây Da Cá Sấu Pháp Nâu Cà Phê - 20mm - Khóa xiên đúc</div>
+          <div class="cfg-total-price" id="cfg-total-price">3.950.000đ</div>
         </div>
-        <div class="cfg-bonus-line">✓ Tặng kèm cây tháo chốt + 2 chốt thông minh tự thay tại nhà trong 30 giây.</div>
+        <div class="cfg-bonus-line">✓ Chế tác thủ công chuẩn size • Tặng kèm bộ dụng cụ thay dây chuyên dụng &amp; chốt thông minh (Quick-release).</div>
         <div class="cfg-action-row">
           <button type="button" class="cfg-buy-btn" onclick="Studio3D.buyCurrentStrap()">
             <i class="fa-solid fa-bag-shopping"></i>
@@ -357,11 +340,11 @@
   </div>
 </main>
 
-<!-- Popup Hướng dẫn đo size ngàm dây (Lug Width) -->
+<!-- Popup Hướng dẫn đo size ngàm dây -->
 <div class="lug-guide-modal" id="lug-guide-modal" role="dialog" aria-modal="true" aria-label="Hướng dẫn đo chiều rộng ngàm dây">
   <div class="lug-guide-card">
     <div class="lug-guide-head">
-      <h3><i class="fa-solid fa-ruler-horizontal" style="color:#E5B842;"></i> Hướng Dẫn Đo Size Dây Đồng Hồ</h3>
+      <h3><i class="fa-solid fa-ruler-horizontal" style="color:#E5B842;"></i> Hướng Dẫn Đo Size Ngàm Dây (Lug Width)</h3>
       <button type="button" class="close-btn" onclick="Studio3D.toggleLugGuide(false)" aria-label="Đóng">&times;</button>
     </div>
     <div style="background:#F8F8F8; border:1px solid #EAEAEA; border-radius:8px; padding:16px; margin-bottom:14px; text-align:center;">
@@ -379,27 +362,15 @@
       </svg>
     </div>
     <ul style="font-size:13px; color:#333; line-height:1.65; padding-left:18px; margin-bottom:14px;">
-      <li>Dùng thước kẻ học sinh đặt sát <strong>mép trong giữa 2 càng nối dây (lugs)</strong>.</li>
-      <li>Size phổ biến: <strong>18mm</strong> (đồng hồ nữ / vintage), <strong>20mm</strong> (phổ biến nhất cho mặt 38–41mm), <strong>22mm</strong> (mặt thể thao 42–44mm), <strong>24mm</strong> (mặt lớn / Panerai / Tonneau).</li>
-      <li>Hoặc lật mặt sau dây cũ để đọc con số in dập (VD: <em>20</em> nghĩa là 20mm).</li>
+      <li>Đặt thước đo sát <strong>mép trong giữa 2 càng nối dây (lugs)</strong>.</li>
+      <li><strong>18mm</strong>: Đồng hồ Dress cổ điển / Nữ • <strong>20mm</strong>: Phổ biến nhất (mặt 38–41mm) • <strong>22mm</strong>: Mặt thể thao 42–44mm • <strong>24mm</strong>: Mặt lớn / Tonneau.</li>
+      <li>Hoặc xem con số dập chìm ở lớp lót mặt sau dây cũ (VD: <em>20</em> = 20mm).</li>
     </ul>
     <button type="button" class="cfg-buy-btn" style="width:100%;" onclick="Studio3D.toggleLugGuide(false)">Đã hiểu</button>
   </div>
 </div>
 
 <script>
-  window.__STUDIO_WATCHES__ = <%- JSON.stringify(
-    watches.map(w => ({
-      id: w.id,
-      name: w.name,
-      brand: w.brand,
-      category: w.category,
-      image: w.image,
-      caseSize: w.specs?.caseSize || '40 mm',
-      strap: w.specs?.strap || '',
-      origin: w.specs?.origin || ''
-    }))
-  ).replace(/</g, '\\u003c') %>;
   window.__CURRENT_USER__ = <%- JSON.stringify(
     typeof currentUser !== 'undefined' && currentUser
       ? {
@@ -418,7 +389,7 @@
 <%- include('partials/drawers') %>
 
 <script src="/js/three.min.js"></script>
-<script src="/js/app.js?v=20261215f"></script>
-<script src="/js/strap-studio-3d.js?v=20261215f"></script>
+<script src="/js/app.js?v=20261215h"></script>
+<script src="/js/strap-studio-3d.js?v=20261215h"></script>
 </body>
 </html>
