@@ -101,7 +101,6 @@
               <i class="fa-regular fa-heart"></i> Yêu thích (<span id="wishlist-counter">0</span>)
             </button>
             <a href="/support"><i class="fa-solid fa-headset"></i> Trung tâm hỗ trợ</a>
-            <a href="/security-policy"><i class="fa-solid fa-shield-halved"></i> Chính sách bảo mật</a>
             <% if (['super_admin', 'editor', 'auditor'].includes(currentUser.role)) { %>
               <a href="<%= typeof adminPortalUrl !== 'undefined' ? adminPortalUrl : 'http://localhost:5002' %>" target="_blank" rel="noopener" class="dq-acc-dd-admin">
                 <i class="fa-solid fa-gauge-high"></i> Cổng Quản trị
@@ -120,13 +119,13 @@
     </div>
   </div>
 
-  <!-- Bảng công cụ Mega Menu (3 cột gọn gàng theo hệ sinh thái HSTWATCH) -->
+  <!-- Bảng công cụ Mega Menu (3 cột gọn gàng chuẩn web bán đồng hồ cao cấp) -->
   <div class="dq-mega-menu" id="dq-mega-menu" role="region" aria-label="Danh mục sản phẩm HSTWATCH">
     <div class="container">
       <div class="dq-mega-grid">
-        <!-- Cột 1: DANH MỤC BOUTIQUE -->
+        <!-- Cột 1: DANH MỤC ĐỒNG HỒ & STUDIO 3D -->
         <div class="dq-mega-col">
-          <h3 class="dq-mega-title">DANH MỤC BOUTIQUE</h3>
+          <h3 class="dq-mega-title">DANH MỤC ĐỒNG HỒ</h3>
           <ul class="dq-mega-list">
             <li>
               <a href="/#catalog" onclick="setMegaOpen(false)">
@@ -177,53 +176,57 @@
                 <span class="dq-ai-badge">AI</span>
               </a>
             </li>
-            <li>
-              <a href="/orders">
-                <i class="fa-solid fa-truck-fast"></i>
-                <span>Tra cứu đơn hàng</span>
-              </a>
-            </li>
-            <li>
-              <a href="/support">
-                <i class="fa-solid fa-location-dot"></i>
-                <span>Hệ thống Boutique</span>
-              </a>
-            </li>
           </ul>
         </div>
 
-        <!-- Cột 2: PHÂN KHÚC & BỘ MÁY -->
+        <!-- Cột 2: XUẤT XỨ, CHẤT LIỆU & KHOẢNG GIÁ (100% lọc dữ liệu thật) -->
         <div class="dq-mega-col">
-          <h3 class="dq-mega-title">XUẤT XỨ &amp; KHOẢNG GIÁ</h3>
+          <h3 class="dq-mega-title">XUẤT XỨ &amp; CHẤT LIỆU DÂY</h3>
           <ul class="dq-mega-list">
             <li>
-              <a href="/#featured-showcase" onclick="selectHomeTab('swiss', true)">
+              <a href="/?origin=swiss#catalog">
                 <i class="fa-solid fa-shield-halved"></i>
                 <span>Đồng hồ Thụy Sĩ (Swiss Made)</span>
               </a>
             </li>
             <li>
-              <a href="/#featured-showcase" onclick="selectHomeTab('japan', true)">
+              <a href="/?origin=japan#catalog">
                 <i class="fa-regular fa-sun"></i>
                 <span>Đồng hồ Nhật Bản chính hãng</span>
               </a>
             </li>
             <li>
+              <a href="/?strap=leather#catalog">
+                <i class="fa-regular fa-bookmark"></i>
+                <span>Đồng hồ Dây Da cao cấp</span>
+              </a>
+            </li>
+            <li>
+              <a href="/?strap=steel#catalog">
+                <i class="fa-solid fa-link"></i>
+                <span>Đồng hồ Dây Thép 316L</span>
+              </a>
+            </li>
+          </ul>
+
+          <h3 class="dq-mega-title dq-mega-title-sub">KHOẢNG GIÁ</h3>
+          <ul class="dq-mega-list">
+            <li>
               <a href="/?priceRange=under-10#catalog">
                 <i class="fa-solid fa-tag"></i>
-                <span>Phân khúc dưới 10 triệu</span>
+                <span>Dưới 10 triệu</span>
               </a>
             </li>
             <li>
               <a href="/?priceRange=10-20#catalog">
                 <i class="fa-solid fa-tags"></i>
-                <span>Phân khúc 10 – 20 triệu</span>
+                <span>Từ 10 – 20 triệu</span>
               </a>
             </li>
             <li>
               <a href="/?priceRange=20-50#catalog">
                 <i class="fa-solid fa-crown"></i>
-                <span>Phân khúc 20 – 50 triệu</span>
+                <span>Từ 20 – 50 triệu</span>
               </a>
             </li>
             <li>
@@ -233,39 +236,11 @@
               </a>
             </li>
           </ul>
-
-          <h3 class="dq-mega-title dq-mega-title-sub">CHẤT LIỆU &amp; BỘ MÁY</h3>
-          <ul class="dq-mega-list">
-            <li>
-              <a href="/?search=Automatic#catalog">
-                <i class="fa-solid fa-rotate"></i>
-                <span>Máy cơ Automatic</span>
-              </a>
-            </li>
-            <li>
-              <a href="/?category=N%C4%83ng+L%C6%B0%E1%BB%A3ng+%C3%81nh+S%C3%A1ng#catalog">
-                <i class="fa-solid fa-bolt"></i>
-                <span>Eco-Drive / Quartz</span>
-              </a>
-            </li>
-            <li>
-              <a href="/?search=Da#catalog">
-                <i class="fa-regular fa-bookmark"></i>
-                <span>Đồng hồ dây da thủ công</span>
-              </a>
-            </li>
-            <li>
-              <a href="/?search=Th%C3%A9p#catalog">
-                <i class="fa-solid fa-link"></i>
-                <span>Đồng hồ dây thép 316L</span>
-              </a>
-            </li>
-          </ul>
         </div>
 
-        <!-- Cột 3: THƯƠNG HIỆU PHÂN PHỐI CHÍNH HÃNG TẠI HSTWATCH -->
+        <!-- Cột 3: 9 THƯƠNG HIỆU ĐỒNG HỒ CHÍNH HÃNG SẴN KHO (Lưới 3x3 cân đối) -->
         <div class="dq-mega-col">
-          <h3 class="dq-mega-title">THƯƠNG HIỆU PHÂN PHỐI TẠI HSTWATCH</h3>
+          <h3 class="dq-mega-title">THƯƠNG HIỆU CHÍNH HÃNG</h3>
           <div class="dq-brand-grid">
             <a href="/?brand=Omega#catalog" class="dq-brand-cell" title="Omega">
               <span class="dq-bm dq-bm-serif"><strong>Ω OMEGA</strong><small>SWISS MADE</small></span>
@@ -276,16 +251,17 @@
             <a href="/?brand=Tissot#catalog" class="dq-brand-cell" title="Tissot">
               <span class="dq-bm dq-bm-bold"><strong>TISSOT</strong><small>1853 SWISS</small></span>
             </a>
+
             <a href="/?brand=Hamilton#catalog" class="dq-brand-cell" title="Hamilton">
               <span class="dq-bm dq-bm-bold"><strong>HAMILTON</strong><small>KHAKI &amp; FIELD</small></span>
             </a>
             <a href="/?brand=Frederique+Constant#catalog" class="dq-brand-cell" title="Frederique Constant">
               <span class="dq-bm dq-bm-serif"><strong>FREDERIQUE</strong><small>CONSTANT GENÈVE</small></span>
             </a>
-
             <a href="/?brand=Seiko#catalog" class="dq-brand-cell" title="Seiko">
               <span class="dq-bm dq-bm-bold"><strong>SEIKO</strong><small>PRESAGE &amp; PROSPEX</small></span>
             </a>
+
             <a href="/?brand=Orient#catalog" class="dq-brand-cell" title="Orient">
               <span class="dq-bm dq-bm-serif"><strong>ORIENT STAR</strong><small>JAPAN MECHANICAL</small></span>
             </a>
@@ -294,25 +270,6 @@
             </a>
             <a href="/?brand=Casio#catalog" class="dq-brand-cell" title="Casio">
               <span class="dq-bm dq-bm-bold"><strong>CASIO</strong><small>G-SHOCK</small></span>
-            </a>
-            <a href="/?category=%C4%90%E1%BB%93ng+H%E1%BB%93+%C4%90%C3%B4i#catalog" class="dq-brand-cell dq-brand-cell-accent" title="Đồng Hồ Đôi">
-              <span class="dq-bm dq-bm-accent"><strong>ĐỒNG HỒ ĐÔI</strong><small>COUPLE EDITION</small></span>
-            </a>
-
-            <a href="/?search=Skeleton#catalog" class="dq-brand-cell" title="Lộ cơ Skeleton">
-              <span class="dq-bm dq-bm-italic"><em>Skeleton</em><small>OPEN HEART</small></span>
-            </a>
-            <a href="/?search=Moonphase#catalog" class="dq-brand-cell" title="Lịch Tuần Trăng">
-              <span class="dq-bm dq-bm-italic"><em>Moonphase</em><small>COMPLICATION</small></span>
-            </a>
-            <a href="/?search=200m#catalog" class="dq-brand-cell" title="Đồng hồ Lặn 200m">
-              <span class="dq-bm dq-bm-bold"><strong>DIVER 200M</strong><small>ISO 6425</small></span>
-            </a>
-            <a href="/?sort=discount#catalog" class="dq-brand-cell" title="Ưu đãi giảm sâu">
-              <span class="dq-bm dq-bm-red"><strong>ƯU ĐÃI SỐC</strong><small>MÃ CHRONO10</small></span>
-            </a>
-            <a href="/security-policy" class="dq-brand-cell" title="Bảo mật OWASP">
-              <span class="dq-bm dq-bm-bold"><strong>AN TOÀN 10/10</strong><small>OWASP &amp; TLS</small></span>
             </a>
           </div>
         </div>
